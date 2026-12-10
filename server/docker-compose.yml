@@ -1,0 +1,13 @@
+services:
+  loupgarou-server:
+    build: .
+    image: loupgarou-server
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      # Nombre minimum de joueurs pour lancer (6 selon le cahier des charges ; baisser pour tester).
+      MIN_PLAYERS: ${MIN_PLAYERS:-6}
+      # Autorise l'ajout de bots depuis le lobby (pratique pour tester seul).
+      ALLOW_BOTS: ${ALLOW_BOTS:-true}
+    restart: unless-stopped
