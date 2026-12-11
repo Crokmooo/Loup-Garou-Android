@@ -1,0 +1,3 @@
+# DTO lus/écrits par Gson via réflexion : on garde leurs champs.
+-keep class fr.lynx.loupgarou.data.network.dto.** { *; }
+-keepattributes Signature, *Annotation*
