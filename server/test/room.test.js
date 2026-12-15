@@ -158,16 +158,13 @@ test('une action hors de son tour est refusée', () => {
   assert.throws(() => room.handleAction(players[0].id, { type: 'WOLF_VOTE', targetId: players[0].id }), /INVALID_TARGET/);
 });
 
-test('chat : ouvert aux vivants pendant le vote seulement, puis vidé le jour suivant', () => {
+test('chat : ouvert aux vivants pendant le débat seulement, puis vidé le jour suivant', () => {
   const { room, players } = setupRoom([Role.WEREWOLF, Role.VILLAGER, Role.VILLAGER, Role.VILLAGER, Role.VILLAGER]);
   for (let i = 0; i < 5; i++) room._onPhaseTimeout(); // jusqu'au débat
   const [a, b] = players.filter((p) => p.alive);
   const dead = players.find((p) => !p.alive);
 
   assert.equal(room.phase, Phase.DAY_DEBATE);
-  assert.throws(() => room.handleAction(a.id, { type: 'CHAT', text: 'Trop tôt' }), /CHAT_CLOSED/);
-
-  room.skipDebate(players[0].id);
   assert.equal(viewFor(room, a.id).chatOpen, true);
   room.handleAction(a.id, { type: 'CHAT', text: '  C\'est   lui,\nle loup !  ' });
   assert.deepEqual(viewFor(room, b.id).chat, [{ id: 1, playerId: a.id, text: 'C\'est lui, le loup !' }]);
@@ -182,11 +179,12 @@ test('chat : ouvert aux vivants pendant le vote seulement, puis vidé le jour su
   assert.equal(viewFor(room, dead.id).chat.length, 2);
   assert.throws(() => room.handleAction(dead.id, { type: 'CHAT', text: 'Vengeance !' }), /CHAT_CLOSED/);
 
-  room._onPhaseTimeout();
-  assert.equal(room.phase, Phase.DAY_RESULT);
+  room.skipDebate(players[0].id);
+  assert.equal(room.phase, Phase.DAY_VOTE);
   assert.equal(viewFor(room, a.id).chatOpen, false);
-  assert.equal(viewFor(room, a.id).chat.length, 2);
+  assert.throws(() => room.handleAction(a.id, { type: 'CHAT', text: 'Trop tard' }), /CHAT_CLOSED/);
 
+  room._onPhaseTimeout();
   room._onPhaseTimeout();
   assert.equal(room.phase, Phase.NIGHT_WOLVES);
   assert.deepEqual(viewFor(room, a.id).chat, []);

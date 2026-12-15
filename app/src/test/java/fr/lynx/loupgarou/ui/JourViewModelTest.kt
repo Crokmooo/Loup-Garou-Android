@@ -57,7 +57,7 @@ class JourViewModelTest {
         val ui = gameState(me, players, phase = Phase.DAY_ANNOUNCE, day = 2, deaths = listOf(nightDeath))
             .toJourUiState(DaySelection())
         assertEquals(DayMode.ANNOUNCE, ui.mode)
-        assertEquals(listOf("Tom — dévoré par les loups, c'était : Villageois"), ui.announcements)
+        assertEquals(listOf("Tom a été dévoré par les loups-garous. C'était un villageois."), ui.announcements)
         assertTrue(ui.cells.first { it.id == "tom" }.dimmed)
     }
 
@@ -127,10 +127,9 @@ class JourViewModelTest {
     }
 
     @Test
-    fun `chat de vote - messages du jour et envoi nettoye`() = runTest {
+    fun `chat du debat - messages du jour et envoi nettoye`() = runTest {
         game.state.value = gameState(
-            me, players, phase = Phase.DAY_VOTE, day = 2, chatOpen = true,
-            action = AvailableAction(ActionKind.DAY_VOTE, listOf("hugo", "ines", "lea")),
+            me, players, phase = Phase.DAY_DEBATE, day = 2, chatOpen = true,
             chat = listOf(ChatMessage(1, "ines", "Hugo ment !"), ChatMessage(2, "max", "Je confirme")),
         )
         val vm = viewModel()
@@ -146,9 +145,9 @@ class JourViewModelTest {
     }
 
     @Test
-    fun `chat de vote - les morts lisent sans ecrire`() = runTest {
+    fun `chat du debat - les morts lisent sans ecrire`() = runTest {
         game.state.value = gameState(
-            tom, players, phase = Phase.DAY_VOTE, chatOpen = false,
+            tom, players, phase = Phase.DAY_DEBATE, chatOpen = false,
             chat = listOf(ChatMessage(1, "ines", "Hugo ment !")),
         )
         val vm = viewModel()
@@ -160,8 +159,8 @@ class JourViewModelTest {
     }
 
     @Test
-    fun `pas de chat hors du vote`() {
-        val ui = gameState(me, players, phase = Phase.DAY_DEBATE).toJourUiState(DaySelection())
+    fun `pas de chat pendant le vote`() {
+        val ui = gameState(me, players, phase = Phase.DAY_VOTE, chatOpen = true).toJourUiState(DaySelection())
         assertFalse(ui.canChat)
         assertNull(ui.chatHint)
     }

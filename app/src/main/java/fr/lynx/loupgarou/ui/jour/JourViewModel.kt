@@ -12,6 +12,7 @@ import fr.lynx.loupgarou.domain.usecase.LeaveRoomUseCase
 import fr.lynx.loupgarou.domain.usecase.ObserveGameStateUseCase
 import fr.lynx.loupgarou.domain.usecase.SendActionUseCase
 import fr.lynx.loupgarou.ui.common.label
+import fr.lynx.loupgarou.ui.common.withArticle
 import fr.lynx.loupgarou.ui.components.ChatLine
 import fr.lynx.loupgarou.ui.components.PlayerCell
 import fr.lynx.loupgarou.ui.components.VoteEntry
@@ -69,8 +70,8 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
 
     val announcements = deaths.filter { it.day == day }.map { death ->
         val name = player(death.playerId)?.name ?: "?"
-        val role = death.role?.label?.let { ", c'était : $it" }.orEmpty()
-        "$name — ${death.cause.label}$role"
+        val role = death.role?.withArticle?.let { " C'était $it." }.orEmpty()
+        "$name ${death.cause.label}.$role"
     }
 
     val cells = players.map { p ->
@@ -120,9 +121,9 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
             mine = message.playerId == me.id,
         )
     }
-    val canChat = mode == DayMode.VOTE && chatOpen
+    val canChat = mode == DayMode.DEBATE && chatOpen
     val chatHint = when {
-        mode != DayMode.VOTE || canChat -> null
+        mode != DayMode.DEBATE || canChat -> null
         !me.alive -> "Les morts ne parlent pas : tu peux seulement lire."
         else -> "Le chat est fermé."
     }

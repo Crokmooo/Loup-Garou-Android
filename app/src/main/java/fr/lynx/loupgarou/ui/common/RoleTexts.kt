@@ -15,6 +15,15 @@ val Role.label: String
         Role.HUNTER -> "Chasseur"
     }
 
+val Role.withArticle: String
+    get() = when (this) {
+        Role.VILLAGER -> "un villageois"
+        Role.WEREWOLF -> "un loup-garou"
+        Role.SEER -> "la voyante"
+        Role.WITCH -> "la sorcière"
+        Role.HUNTER -> "le chasseur"
+    }
+
 val Role.emoji: String
     get() = when (this) {
         Role.VILLAGER -> "🧑‍🌾"
@@ -41,10 +50,10 @@ val Camp.label: String
 
 val DeathCause.label: String
     get() = when (this) {
-        DeathCause.DEVOURED -> "dévoré par les loups"
-        DeathCause.POISONED -> "empoisonné"
-        DeathCause.VOTED -> "éliminé par le village"
-        DeathCause.SHOT -> "abattu par le chasseur"
+        DeathCause.DEVOURED -> "a été dévoré par les loups-garous"
+        DeathCause.POISONED -> "a été empoisonné par la sorcière"
+        DeathCause.VOTED -> "a été éliminé par le village"
+        DeathCause.SHOT -> "a été abattu par le chasseur"
         DeathCause.LEFT -> "a quitté la partie"
     }
 

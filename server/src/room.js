@@ -207,7 +207,7 @@ export class Room {
 
   canChat(playerId) {
     const player = this.players.get(playerId);
-    return this.status === Status.IN_GAME && this.phase === Phase.DAY_VOTE && Boolean(player?.alive);
+    return this.status === Status.IN_GAME && this.phase === Phase.DAY_DEBATE && Boolean(player?.alive);
   }
 
   sendChat(playerId, rawText) {
@@ -323,7 +323,7 @@ export class Room {
     this.night = freshNight();
     this.lastDeaths = [];
     this._enterPhase(Phase.NIGHT_WOLVES, this.settings.nightSeconds,
-      `Nuit ${this.day} — les loups-garous se réveillent et choisissent une victime.`);
+      'Les loups-garous se réveillent et choisissent une victime.');
   }
 
   _endWolves() {
@@ -366,7 +366,7 @@ export class Room {
   _startDebate() {
     this.vote = freshVote();
     this._enterPhase(Phase.DAY_DEBATE, this.settings.debateSeconds,
-      `Jour ${this.day} — le village débat à voix haute. Qui sont les loups ?`);
+      'Le village débat : qui sont les loups-garous ?');
   }
 
   _startVote(candidates = null) {

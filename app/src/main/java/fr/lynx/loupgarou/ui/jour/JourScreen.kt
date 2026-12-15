@@ -26,7 +26,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.lynx.loupgarou.ui.components.ChatLine
 import fr.lynx.loupgarou.ui.components.ChatPanel
 import fr.lynx.loupgarou.ui.components.ConfirmDialog
 import fr.lynx.loupgarou.ui.components.NarrationBanner
@@ -95,6 +94,12 @@ fun JourScreen(state: JourUiState, actions: JourActions) {
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
                 state.myVoteName?.let { Text("Ton vote : $it", style = MaterialTheme.typography.labelLarge) }
+            }
+            DayMode.DEBATE -> {
+                PlayerGrid(
+                    cells = state.cells,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
                 ChatPanel(
                     lines = state.chatLines,
                     canWrite = state.canChat,
@@ -143,7 +148,7 @@ private fun JourScreenPreview() {
                 day = 2,
                 narration = "Le débat est clos : votez pour éliminer un suspect.",
                 mode = DayMode.VOTE,
-                announcements = listOf("Tom — dévoré par les loups, c'était : Villageois"),
+                announcements = listOf("Tom a été dévoré par les loups-garous. C'était un villageois."),
                 voteEntries = listOf(
                     VoteEntry("1", "Hugo", null, 3, true, true),
                     VoteEntry("2", "Inès", null, 1, true, false),
@@ -152,11 +157,6 @@ private fun JourScreenPreview() {
                 confirmLabel = "Voter contre Hugo",
                 canConfirm = true,
                 selectedId = "1",
-                chatLines = listOf(
-                    ChatLine(1, "Inès", "Hugo était bizarre cette nuit…", mine = false),
-                    ChatLine(2, "Max", "Je vote Hugo aussi.", mine = true),
-                ),
-                canChat = true,
             ),
             actions = object : JourActions {},
         )
