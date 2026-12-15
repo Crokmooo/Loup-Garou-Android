@@ -26,6 +26,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.lynx.loupgarou.ui.components.ChatLine
+import fr.lynx.loupgarou.ui.components.ChatPanel
 import fr.lynx.loupgarou.ui.components.ConfirmDialog
 import fr.lynx.loupgarou.ui.components.NarrationBanner
 import fr.lynx.loupgarou.ui.components.PhaseTimer
@@ -93,6 +95,13 @@ fun JourScreen(state: JourUiState, actions: JourActions) {
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
                 state.myVoteName?.let { Text("Ton vote : $it", style = MaterialTheme.typography.labelLarge) }
+                ChatPanel(
+                    lines = state.chatLines,
+                    canWrite = state.canChat,
+                    onSend = actions::sendChat,
+                    closedHint = state.chatHint,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                )
             }
             else -> PlayerGrid(
                 cells = state.cells,
@@ -143,6 +152,11 @@ private fun JourScreenPreview() {
                 confirmLabel = "Voter contre Hugo",
                 canConfirm = true,
                 selectedId = "1",
+                chatLines = listOf(
+                    ChatLine(1, "Inès", "Hugo était bizarre cette nuit…", mine = false),
+                    ChatLine(2, "Max", "Je vote Hugo aussi.", mine = true),
+                ),
+                canChat = true,
             ),
             actions = object : JourActions {},
         )

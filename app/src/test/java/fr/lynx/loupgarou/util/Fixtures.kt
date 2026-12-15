@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.util
 import fr.lynx.loupgarou.domain.CompositionSuggester
 import fr.lynx.loupgarou.domain.model.AvailableAction
 import fr.lynx.loupgarou.domain.model.Camp
+import fr.lynx.loupgarou.domain.model.ChatMessage
 import fr.lynx.loupgarou.domain.model.Death
 import fr.lynx.loupgarou.domain.model.GameState
 import fr.lynx.loupgarou.domain.model.Me
@@ -62,6 +63,8 @@ fun gameState(
     gameId: String? = "game-1",
     minPlayers: Int = 6,
     settings: RoomSettings = defaultSettings,
+    chat: List<ChatMessage> = emptyList(),
+    chatOpen: Boolean = false,
 ) = GameState(
     roomCode = "K7P2Q",
     gameId = gameId,
@@ -87,4 +90,6 @@ fun gameState(
     deaths = deaths,
     votes = votes,
     winner = winner,
+    chat = chat,
+    chatOpen = chatOpen,
 )

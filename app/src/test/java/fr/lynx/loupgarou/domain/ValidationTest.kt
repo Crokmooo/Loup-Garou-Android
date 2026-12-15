@@ -28,6 +28,14 @@ class ValidationTest {
     }
 
     @Test
+    fun `un message de chat tient sur une ligne et ne depasse pas la limite`() {
+        assertEquals("C'est lui le loup", Validation.normalizeChatMessage("  C'est   lui\nle loup "))
+        assertNull(Validation.normalizeChatMessage("   "))
+        assertEquals(200, Validation.normalizeChatMessage("a".repeat(200))?.length)
+        assertNull(Validation.normalizeChatMessage("a".repeat(201)))
+    }
+
+    @Test
     fun `un code valide fait exactement 5 caracteres autorises`() {
         assertTrue(Validation.isValidRoomCode("K7P2Q"))
         assertFalse(Validation.isValidRoomCode("K7P2"))

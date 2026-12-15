@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.ui.jour
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.domain.Validation
 import fr.lynx.loupgarou.domain.model.ActionKind
 import fr.lynx.loupgarou.domain.model.GameState
 import fr.lynx.loupgarou.domain.model.Phase
@@ -11,6 +12,7 @@ import fr.lynx.loupgarou.domain.usecase.LeaveRoomUseCase
 import fr.lynx.loupgarou.domain.usecase.ObserveGameStateUseCase
 import fr.lynx.loupgarou.domain.usecase.SendActionUseCase
 import fr.lynx.loupgarou.ui.common.label
+import fr.lynx.loupgarou.ui.components.ChatLine
 import fr.lynx.loupgarou.ui.components.PlayerCell
 import fr.lynx.loupgarou.ui.components.VoteEntry
 import kotlinx.coroutines.channels.Channel
@@ -43,6 +45,9 @@ data class JourUiState(
     val canConfirm: Boolean = false,
     val canSkipDebate: Boolean = false,
     val spectator: Boolean = false,
+    val chatLines: List<ChatLine> = emptyList(),
+    val canChat: Boolean = false,
+    val chatHint: String? = null,
 )
 
 data class DaySelection(val stepKey: String = "", val targetId: String? = null)
@@ -107,6 +112,21 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
         else -> null to false
     }
 
+    val chatLines = chat.map { message ->
+        ChatLine(
+            id = message.id,
+            author = player(message.playerId)?.name ?: "?",
+            text = message.text,
+            mine = message.playerId == me.id,
+        )
+    }
+    val canChat = mode == DayMode.VOTE && chatOpen
+    val chatHint = when {
+        mode != DayMode.VOTE || canChat -> null
+        !me.alive -> "Les morts ne parlent pas : tu peux seulement lire."
+        else -> "Le chat est fermé."
+    }
+
     return JourUiState(
         loading = false,
         day = day,
@@ -123,6 +143,9 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
         canConfirm = canConfirm,
         canSkipDebate = mode == DayMode.DEBATE && me.isHost,
         spectator = !me.alive,
+        chatLines = chatLines,
+        canChat = canChat,
+        chatHint = chatHint,
     )
 }
 
@@ -130,6 +153,7 @@ interface JourActions {
     fun select(playerId: String) {}
     fun confirm() {}
     fun skipDebate() {}
+    fun sendChat(text: String) {}
     fun leave() {}
 }
 
@@ -173,6 +197,13 @@ class JourViewModel @Inject constructor(
     }
 
     override fun skipDebate() = sendActionUseCase(PlayerAction.SkipDebate)
+
+    override fun sendChat(text: String) {
+        val game = gameState.value ?: return
+        if (!game.chatOpen) return
+        val message = Validation.normalizeChatMessage(text) ?: return
+        sendActionUseCase(PlayerAction.SendChat(message))
+    }
 
     override fun leave() {
         viewModelScope.launch {

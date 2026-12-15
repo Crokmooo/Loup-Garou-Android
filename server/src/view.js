@@ -66,6 +66,8 @@ export function viewFor(room, viewerId) {
     deaths: room.events.filter((e) => e.type === 'DEATH').map(({ type, ...death }) => death),
     votes: room.events.filter((e) => e.type === 'VOTE').map(({ type, ...vote }) => vote),
     winner: room.winner,
+    chat: room.chat.filter((m) => m.day === room.day).map(({ day, ...message }) => message),
+    chatOpen: room.canChat(viewerId),
   };
 }
 
