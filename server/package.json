@@ -1,0 +1,19 @@
+{
+  "name": "loupgarou-server",
+  "version": "1.0.0",
+  "description": "Serveur de jeu Loup-Garou : maître du jeu automatique (REST + WebSocket)",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "ws": "^8.18.0"
+  }
+}
