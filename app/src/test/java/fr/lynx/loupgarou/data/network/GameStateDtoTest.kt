@@ -43,7 +43,9 @@ class GameStateDtoTest {
           "wolfVotes":[{"voterId":"p1","targetId":"p2"}],
           "dayVotes":[],"voteCandidates":null,"seerResults":[],"witch":null,"hunterId":null,
           "deaths":[{"day":1,"playerId":"p3","role":"SEER","cause":"DEVOURED"},{"day":1,"playerId":"p4","cause":"???"}],
-          "votes":[],"winner":null
+          "votes":[],"winner":null,
+          "chat":[{"id":1,"playerId":"p2","text":"C'est Max !"},{"id":2,"playerId":"p1","text":"  "}],
+          "chatOpen":false
         }}
     """.trimIndent()
 
@@ -68,6 +70,8 @@ class GameStateDtoTest {
         // la mort avec une cause inconnue est ignorée
         assertEquals(1, state.deaths.size)
         assertEquals(DeathCause.DEVOURED, state.deaths.single().cause)
+        assertEquals(listOf("C'est Max !"), state.chat.map { it.text })
+        assertEquals(false, state.chatOpen)
     }
 
     @Test
@@ -108,5 +112,6 @@ class GameStateDtoTest {
         assertEquals("SEER_LOOK", PlayerAction.SeerLook("x").toMessage()["type"])
         assertEquals("DAY_VOTE", PlayerAction.DayVote("x").toMessage()["type"])
         assertEquals("HUNTER_SHOOT", PlayerAction.HunterShoot("x").toMessage()["type"])
+        assertEquals("""{"type":"CHAT","text":"Salut"}""", gson.toJson(PlayerAction.SendChat("Salut").toMessage()))
     }
 }

@@ -13,4 +13,5 @@ fun PlayerAction.toMessage(): Map<String, Any?> = when (this) {
     is PlayerAction.Witch -> mapOf("type" to "WITCH", "save" to save, "killTargetId" to killTargetId)
     is PlayerAction.DayVote -> mapOf("type" to "DAY_VOTE", "targetId" to targetId)
     is PlayerAction.HunterShoot -> mapOf("type" to "HUNTER_SHOOT", "targetId" to targetId)
+    is PlayerAction.SendChat -> mapOf("type" to "CHAT", "text" to text)
 }

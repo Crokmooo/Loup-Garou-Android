@@ -47,6 +47,8 @@ data class Death(val day: Int, val playerId: String, val role: Role?, val cause:
 
 data class VoteOutcome(val day: Int, val targetId: String?, val votes: Int)
 
+data class ChatMessage(val id: Long, val playerId: String, val text: String)
+
 /** État d'une room tel que le serveur l'a calculé pour CE joueur (déjà filtré). */
 data class GameState(
     val roomCode: String,
@@ -74,6 +76,8 @@ data class GameState(
     val deaths: List<Death>,
     val votes: List<VoteOutcome>,
     val winner: Camp?,
+    val chat: List<ChatMessage> = emptyList(),
+    val chatOpen: Boolean = false,
 ) {
     fun player(id: String?): Player? = players.firstOrNull { it.id == id }
 
@@ -113,4 +117,5 @@ sealed interface PlayerAction {
     data class Witch(val save: Boolean, val killTargetId: String?) : PlayerAction
     data class DayVote(val targetId: String) : PlayerAction
     data class HunterShoot(val targetId: String) : PlayerAction
+    data class SendChat(val text: String) : PlayerAction
 }

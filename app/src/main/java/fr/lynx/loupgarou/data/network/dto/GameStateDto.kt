@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.data.network.dto
 import fr.lynx.loupgarou.domain.model.ActionKind
 import fr.lynx.loupgarou.domain.model.AvailableAction
 import fr.lynx.loupgarou.domain.model.Camp
+import fr.lynx.loupgarou.domain.model.ChatMessage
 import fr.lynx.loupgarou.domain.model.Death
 import fr.lynx.loupgarou.domain.model.DeathCause
 import fr.lynx.loupgarou.domain.model.GameState
@@ -44,6 +45,8 @@ data class GameStateDto(
     val deaths: List<DeathDto>?,
     val votes: List<VoteOutcomeDto>?,
     val winner: String?,
+    val chat: List<ChatMessageDto>?,
+    val chatOpen: Boolean?,
 )
 
 data class MeDto(val id: String?, val role: String?, val alive: Boolean?, val isHost: Boolean?)
@@ -71,6 +74,8 @@ data class WitchDto(val victimId: String?, val hasLifePotion: Boolean?, val hasD
 data class DeathDto(val day: Int?, val playerId: String?, val role: String?, val cause: String?)
 
 data class VoteOutcomeDto(val day: Int?, val targetId: String?, val votes: Int?)
+
+data class ChatMessageDto(val id: Long?, val playerId: String?, val text: String?)
 
 /**
  * GameStateDto -> GameState. Rejette un état incomplet plutôt que d'afficher n'importe quoi.
@@ -111,6 +116,8 @@ fun GameStateDto.toDomainOrNull(receivedAt: Long): GameState? {
         deaths = deaths.orEmpty().mapNotNull { it.toDomainOrNull() },
         votes = votes.orEmpty().map { VoteOutcome(it.day ?: 0, it.targetId, it.votes ?: 0) },
         winner = enumOrNull<Camp>(winner),
+        chat = chat.orEmpty().mapNotNull { it.toDomainOrNull() },
+        chatOpen = chatOpen ?: false,
     )
 }
 
@@ -156,6 +163,13 @@ fun DeathDto.toDomainOrNull(): Death? {
     val validPlayer = playerId ?: return null
     val validCause = enumOrNull<DeathCause>(cause) ?: return null
     return Death(day ?: 0, validPlayer, Role.fromCode(role), validCause)
+}
+
+fun ChatMessageDto.toDomainOrNull(): ChatMessage? {
+    val validId = id ?: return null
+    val validPlayer = playerId ?: return null
+    val validText = text?.takeIf { it.isNotBlank() } ?: return null
+    return ChatMessage(validId, validPlayer, validText)
 }
 
 private inline fun <reified T : Enum<T>> enumOrNull(name: String?): T? =

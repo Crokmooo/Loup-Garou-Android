@@ -44,6 +44,8 @@ export const FixedDurations = Object.freeze({
   ABSENT_ROLE: 5,
 });
 
+export const CHAT_MAX_LENGTH = 200;
+
 export class GameError extends Error {
   constructor(code, httpStatus = 409) {
     super(code);
@@ -201,6 +203,21 @@ export class Room {
     this._clearTimers();
   }
 
+  // --------------------------------------------------------------- Chat
+
+  canChat(playerId) {
+    const player = this.players.get(playerId);
+    return this.status === Status.IN_GAME && this.phase === Phase.DAY_VOTE && Boolean(player?.alive);
+  }
+
+  sendChat(playerId, rawText) {
+    if (!this.canChat(playerId)) throw new GameError('CHAT_CLOSED', 403);
+    const text = typeof rawText === 'string' ? rawText.replace(/\s+/g, ' ').trim() : '';
+    if (text.length === 0 || text.length > CHAT_MAX_LENGTH) throw new GameError('INVALID_MESSAGE', 400);
+    this.chat.push({ id: ++this.chatSeq, day: this.day, playerId, text });
+    this._changed();
+  }
+
   // ------------------------------------------------------------ Actions
 
   /** Ce que ce joueur peut faire maintenant : { kind, targets } ou null. */
@@ -244,6 +261,8 @@ export class Room {
         return this.skipDebate(playerId);
       case 'RESTART':
         return this.restart();
+      case 'CHAT':
+        return this.sendChat(playerId, message.text);
       case Action.WOLF_VOTE:
       case Action.SEER_LOOK:
       case Action.WITCH:
@@ -514,6 +533,8 @@ export class Room {
     this.pendingHunters = [];
     this.afterDeaths = () => {};
     this.winner = null;
+    this.chat = [];
+    this.chatSeq = 0;
   }
 
   _transferHost() {

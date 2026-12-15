@@ -2,6 +2,7 @@ package fr.lynx.loupgarou.ui
 
 import fr.lynx.loupgarou.domain.model.ActionKind
 import fr.lynx.loupgarou.domain.model.AvailableAction
+import fr.lynx.loupgarou.domain.model.ChatMessage
 import fr.lynx.loupgarou.domain.model.Death
 import fr.lynx.loupgarou.domain.model.DeathCause
 import fr.lynx.loupgarou.domain.model.Phase
@@ -123,6 +124,46 @@ class JourViewModelTest {
         val waiting = gameState(me, players, phase = Phase.HUNTER).toJourUiState(DaySelection())
         assertEquals(DayMode.HUNTER_WAIT, waiting.mode)
         assertEquals(DayMode.RESULT, gameState(me, players, phase = Phase.DAY_RESULT).toJourUiState(DaySelection()).mode)
+    }
+
+    @Test
+    fun `chat de vote - messages du jour et envoi nettoye`() = runTest {
+        game.state.value = gameState(
+            me, players, phase = Phase.DAY_VOTE, day = 2, chatOpen = true,
+            action = AvailableAction(ActionKind.DAY_VOTE, listOf("hugo", "ines", "lea")),
+            chat = listOf(ChatMessage(1, "ines", "Hugo ment !"), ChatMessage(2, "max", "Je confirme")),
+        )
+        val vm = viewModel()
+        val lines = vm.state.value.chatLines
+        assertEquals(listOf("Ines", "Max"), lines.map { it.author })
+        assertEquals(listOf(false, true), lines.map { it.mine })
+        assertTrue(vm.state.value.canChat)
+        assertNull(vm.state.value.chatHint)
+
+        vm.sendChat("   ")
+        vm.sendChat("  Hugo   est louche ")
+        assertEquals(listOf<PlayerAction>(PlayerAction.SendChat("Hugo est louche")), game.sent)
+    }
+
+    @Test
+    fun `chat de vote - les morts lisent sans ecrire`() = runTest {
+        game.state.value = gameState(
+            tom, players, phase = Phase.DAY_VOTE, chatOpen = false,
+            chat = listOf(ChatMessage(1, "ines", "Hugo ment !")),
+        )
+        val vm = viewModel()
+        assertFalse(vm.state.value.canChat)
+        assertEquals(1, vm.state.value.chatLines.size)
+        assertEquals("Les morts ne parlent pas : tu peux seulement lire.", vm.state.value.chatHint)
+        vm.sendChat("Vengeance !")
+        assertTrue(game.sent.isEmpty())
+    }
+
+    @Test
+    fun `pas de chat hors du vote`() {
+        val ui = gameState(me, players, phase = Phase.DAY_DEBATE).toJourUiState(DaySelection())
+        assertFalse(ui.canChat)
+        assertNull(ui.chatHint)
     }
 
     @Test
