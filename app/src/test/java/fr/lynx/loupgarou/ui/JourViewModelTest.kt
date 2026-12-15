@@ -57,7 +57,7 @@ class JourViewModelTest {
         val ui = gameState(me, players, phase = Phase.DAY_ANNOUNCE, day = 2, deaths = listOf(nightDeath))
             .toJourUiState(DaySelection())
         assertEquals(DayMode.ANNOUNCE, ui.mode)
-        assertEquals(listOf("Tom — dévoré par les loups, c'était : Villageois"), ui.announcements)
+        assertEquals(listOf("Tom a été dévoré par les loups-garous. C'était un villageois."), ui.announcements)
         assertTrue(ui.cells.first { it.id == "tom" }.dimmed)
     }
 

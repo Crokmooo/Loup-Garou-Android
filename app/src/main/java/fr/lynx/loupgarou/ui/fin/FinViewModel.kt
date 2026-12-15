@@ -54,7 +54,7 @@ fun GameState.toFinUiState(): FinUiState {
             DeathCause.DEVOURED, DeathCause.POISONED -> "Nuit ${death.day}"
             else -> "Jour ${death.day}"
         }
-        "$moment : ${player(death.playerId)?.name} (${death.role?.label ?: "?"}) — ${death.cause.label}"
+        "$moment : ${player(death.playerId)?.name} (${death.role?.label ?: "?"}) ${death.cause.label}"
     }
     val nights = day
     val summary = listOf(

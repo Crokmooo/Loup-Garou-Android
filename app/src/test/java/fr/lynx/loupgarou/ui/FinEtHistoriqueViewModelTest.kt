@@ -61,7 +61,7 @@ class FinEtHistoriqueViewModelTest {
         assertEquals("Les villageois ont gagné", ui.subtitle)
         assertEquals(listOf("Max · Voyante · en vie", "Hugo · Loup-Garou · éliminé"), ui.rows.map { it.text })
         assertEquals("3 nuits · 2 votes du village", ui.summary.first())
-        assertEquals("Jour 2 : Hugo (Loup-Garou) — éliminé par le village", ui.summary[1])
+        assertEquals("Jour 2 : Hugo (Loup-Garou) a été éliminé par le village", ui.summary[1])
 
         assertEquals("Défaite…", ended.copy(winner = Camp.WOLVES).toFinUiState().title)
     }

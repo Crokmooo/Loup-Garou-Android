@@ -148,7 +148,7 @@ private fun JourScreenPreview() {
                 day = 2,
                 narration = "Le débat est clos : votez pour éliminer un suspect.",
                 mode = DayMode.VOTE,
-                announcements = listOf("Tom — dévoré par les loups, c'était : Villageois"),
+                announcements = listOf("Tom a été dévoré par les loups-garous. C'était un villageois."),
                 voteEntries = listOf(
                     VoteEntry("1", "Hugo", null, 3, true, true),
                     VoteEntry("2", "Inès", null, 1, true, false),
