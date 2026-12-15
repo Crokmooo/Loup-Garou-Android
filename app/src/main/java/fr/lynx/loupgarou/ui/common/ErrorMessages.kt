@@ -13,7 +13,7 @@ fun GameError.toMessage(): String = when (this) {
     GameError.NOT_ENOUGH_PLAYERS -> "Pas assez de joueurs pour lancer la partie."
     GameError.PLAYERS_NOT_READY -> "Tous les joueurs ne sont pas prêts."
     GameError.ACTION_NOT_ALLOWED -> "Ce n'est pas ton tour."
-    GameError.CHAT_CLOSED -> "Le chat n'est ouvert que pendant le vote."
+    GameError.CHAT_CLOSED -> "Le chat n'est ouvert que pendant le débat."
     GameError.INVALID_MESSAGE -> "Ton message est vide ou trop long."
     GameError.UNAUTHORIZED -> "Ta place dans la room a expiré."
     GameError.NETWORK -> "Pas de réseau ou serveur injoignable."

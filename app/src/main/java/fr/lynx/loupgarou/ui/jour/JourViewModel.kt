@@ -120,9 +120,9 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
             mine = message.playerId == me.id,
         )
     }
-    val canChat = mode == DayMode.VOTE && chatOpen
+    val canChat = mode == DayMode.DEBATE && chatOpen
     val chatHint = when {
-        mode != DayMode.VOTE || canChat -> null
+        mode != DayMode.DEBATE || canChat -> null
         !me.alive -> "Les morts ne parlent pas : tu peux seulement lire."
         else -> "Le chat est fermé."
     }

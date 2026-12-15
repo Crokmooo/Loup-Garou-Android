@@ -207,7 +207,7 @@ export class Room {
 
   canChat(playerId) {
     const player = this.players.get(playerId);
-    return this.status === Status.IN_GAME && this.phase === Phase.DAY_VOTE && Boolean(player?.alive);
+    return this.status === Status.IN_GAME && this.phase === Phase.DAY_DEBATE && Boolean(player?.alive);
   }
 
   sendChat(playerId, rawText) {
@@ -366,7 +366,7 @@ export class Room {
   _startDebate() {
     this.vote = freshVote();
     this._enterPhase(Phase.DAY_DEBATE, this.settings.debateSeconds,
-      `Jour ${this.day} — le village débat à voix haute. Qui sont les loups ?`);
+      `Jour ${this.day} — le village débat. Qui sont les loups ?`);
   }
 
   _startVote(candidates = null) {
