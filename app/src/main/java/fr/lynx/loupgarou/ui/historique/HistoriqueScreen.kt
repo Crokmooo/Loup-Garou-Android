@@ -20,10 +20,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.ui.common.asString
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.theme.LoupGarouTheme
 
 @Composable
@@ -43,16 +47,16 @@ fun HistoriqueScreen(state: HistoriqueUiState, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.fillMaxWidth()) {
-            TextButton(onClick = onBack) { Text("← Accueil") }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.common_back_home)) }
             Spacer(Modifier.weight(1f))
         }
-        Text("Historique", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.historique_title), style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Parties : ${state.played}   Victoires : ${state.wins}",
+            stringResource(R.string.historique_stats, state.played, state.wins),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!state.loading && state.items.isEmpty()) {
-            Text("Aucune partie jouée pour l'instant.", modifier = Modifier.padding(24.dp))
+            Text(stringResource(R.string.historique_empty), modifier = Modifier.padding(24.dp))
         }
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -60,7 +64,7 @@ fun HistoriqueScreen(state: HistoriqueUiState, onBack: () -> Unit) {
         ) {
             items(state.items, key = { it.id }) { item ->
                 Text(
-                    item.text,
+                    item.text.asString(),
                     color = if (item.won) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -71,7 +75,7 @@ fun HistoriqueScreen(state: HistoriqueUiState, onBack: () -> Unit) {
             }
         }
         Text(
-            "Disponible hors ligne",
+            stringResource(R.string.historique_offline),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -85,7 +89,10 @@ private fun HistoriqueScreenPreview() {
         HistoriqueScreen(
             state = HistoriqueUiState(
                 loading = false, played = 2, wins = 1,
-                items = listOf(PartieUi("1", "12/11 · Loup-Garou · Victoire", true), PartieUi("2", "10/11 · Voyante · Défaite", false)),
+                items = listOf(
+                    PartieUi("1", text(R.string.historique_item, "12/11", text(R.string.role_werewolf), text(R.string.historique_win)), true),
+                    PartieUi("2", text(R.string.historique_item, "10/11", text(R.string.role_seer), text(R.string.historique_loss)), false),
+                ),
             ),
             onBack = {},
         )

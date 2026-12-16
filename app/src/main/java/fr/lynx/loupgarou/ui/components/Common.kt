@@ -9,9 +9,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.ui.common.UiText
+import fr.lynx.loupgarou.ui.common.asString
 
 /** Bandeau du maître du jeu : annonce l'étape en cours. */
 @Composable
@@ -45,15 +49,15 @@ fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Annuler") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
 @Composable
-fun ErrorText(message: String?, modifier: Modifier = Modifier) {
+fun ErrorText(message: UiText?, modifier: Modifier = Modifier) {
     if (message == null) return
     Text(
-        message,
+        message.asString(),
         color = MaterialTheme.colorScheme.error,
         style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,

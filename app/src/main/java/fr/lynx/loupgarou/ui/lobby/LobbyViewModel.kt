@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.ui.lobby
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.model.ConnectionStatus
 import fr.lynx.loupgarou.domain.model.GameState
 import fr.lynx.loupgarou.domain.model.PlayerAction
@@ -12,8 +13,11 @@ import fr.lynx.loupgarou.domain.usecase.ObserveConnectionUseCase
 import fr.lynx.loupgarou.domain.usecase.ObserveGameStateUseCase
 import fr.lynx.loupgarou.domain.usecase.SendActionUseCase
 import fr.lynx.loupgarou.domain.usecase.StartGameUseCase
+import fr.lynx.loupgarou.ui.common.UiText
 import fr.lynx.loupgarou.ui.common.formatDuration
+import fr.lynx.loupgarou.ui.common.plural
 import fr.lynx.loupgarou.ui.common.summary
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.common.toMessage
 import fr.lynx.loupgarou.ui.components.PlayerCell
 import kotlinx.coroutines.channels.Channel
@@ -34,15 +38,15 @@ data class LobbyUiState(
     val players: List<PlayerCell> = emptyList(),
     val playerCount: Int = 0,
     val maxPlayers: Int = 0,
-    val compositionSummary: String = "",
-    val durationsSummary: String = "",
+    val compositionSummary: UiText? = null,
+    val durationsSummary: UiText? = null,
     val isHost: Boolean = false,
     val iAmReady: Boolean = false,
     val canStart: Boolean = false,
-    val hint: String? = null,
+    val hint: UiText? = null,
     val canAddBot: Boolean = false,
     val starting: Boolean = false,
-    val error: String? = null,
+    val error: UiText? = null,
     val reconnecting: Boolean = false,
 )
 
@@ -53,9 +57,9 @@ fun GameState.toLobbyUiState(connection: ConnectionStatus): LobbyUiState {
     val allReady = others.all { it.ready }
     val canStart = me.isHost && missing == 0 && allReady
     val hint = when {
-        missing > 0 -> "Encore $missing joueur${if (missing > 1) "s" else ""} pour pouvoir lancer."
-        !allReady -> "En attente que tout le monde soit prêt."
-        !me.isHost -> "Tout le monde est prêt : l'hôte va lancer la partie."
+        missing > 0 -> plural(R.plurals.lobby_hint_missing, missing)
+        !allReady -> text(R.string.lobby_hint_waiting_ready)
+        !me.isHost -> text(R.string.lobby_hint_host_will_start)
         else -> null
     }
     return LobbyUiState(
@@ -64,13 +68,14 @@ fun GameState.toLobbyUiState(connection: ConnectionStatus): LobbyUiState {
         players = players.map { player ->
             PlayerCell(
                 id = player.id,
-                name = if (player.id == me.id) "${player.name} (toi)" else player.name,
+                name = player.name,
+                isMe = player.id == me.id,
                 avatarUrl = player.avatarUrl,
                 caption = when {
-                    player.isHost -> "★ Hôte"
-                    !player.connected -> "Hors ligne"
-                    player.ready -> "✓ Prêt"
-                    else -> "Pas prêt"
+                    player.isHost -> text(R.string.lobby_caption_host)
+                    !player.connected -> text(R.string.lobby_caption_offline)
+                    player.ready -> text(R.string.lobby_caption_ready)
+                    else -> text(R.string.lobby_caption_not_ready)
                 },
                 // L'hôte peut exclure les autres (appui long).
                 selectable = false,
@@ -80,8 +85,12 @@ fun GameState.toLobbyUiState(connection: ConnectionStatus): LobbyUiState {
         playerCount = players.size,
         maxPlayers = settings.maxPlayers,
         compositionSummary = settings.composition.summary(),
-        durationsSummary = "Nuit ${formatDuration(settings.nightSeconds.toLong())} / rôle · " +
-            "Débat ${formatDuration(settings.debateSeconds.toLong())} · Vote ${formatDuration(settings.voteSeconds.toLong())}",
+        durationsSummary = text(
+            R.string.lobby_durations,
+            formatDuration(settings.nightSeconds.toLong()),
+            formatDuration(settings.debateSeconds.toLong()),
+            formatDuration(settings.voteSeconds.toLong()),
+        ),
         isHost = me.isHost,
         iAmReady = player(me.id)?.ready ?: false,
         canStart = canStart,
@@ -117,7 +126,7 @@ class LobbyViewModel @Inject constructor(
     private val gameState = observeGameStateUseCase()
     private val local = MutableStateFlow(LocalState())
 
-    private data class LocalState(val starting: Boolean = false, val error: String? = null)
+    private data class LocalState(val starting: Boolean = false, val error: UiText? = null)
 
     val state: StateFlow<LobbyUiState> =
         combine(gameState, observeConnectionUseCase(), local) { game, connection, local ->

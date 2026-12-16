@@ -22,13 +22,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.model.Role
+import fr.lynx.loupgarou.ui.common.asString
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.components.ConfirmDialog
 import fr.lynx.loupgarou.ui.components.NarrationBanner
 import fr.lynx.loupgarou.ui.components.PhaseTimer
@@ -68,14 +72,14 @@ fun NuitScreen(state: NuitUiState, actions: NuitActions) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(Modifier.fillMaxWidth()) {
-                TextButton(onClick = { confirmLeave = true }) { Text("Quitter") }
+                TextButton(onClick = { confirmLeave = true }) { Text(stringResource(R.string.common_quit)) }
                 Spacer(Modifier.weight(1f))
             }
             if (state.loading) {
                 CircularProgressIndicator()
                 return@Column
             }
-            Text("Nuit ${state.day}", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.nuit_title, state.day), style = MaterialTheme.typography.headlineMedium)
             PhaseTimer(deadline = state.deadline, durationMs = state.durationMs)
             NarrationBanner(state.narration)
 
@@ -88,9 +92,9 @@ fun NuitScreen(state: NuitUiState, actions: NuitActions) {
 
     if (confirmLeave) {
         ConfirmDialog(
-            title = "Quitter la partie ?",
-            text = "Ton personnage sera considéré comme mort pour le reste de la partie.",
-            confirmLabel = "Quitter",
+            title = stringResource(R.string.leave_game_title),
+            text = stringResource(R.string.leave_game_text),
+            confirmLabel = stringResource(R.string.common_quit),
             onConfirm = { confirmLeave = false; actions.leave() },
             onDismiss = { confirmLeave = false },
         )
@@ -103,24 +107,24 @@ private fun SleepingContent(state: NuitUiState) {
     RoleCard(role = state.role, teammates = state.teammates)
     Text(if (state.mode == NightMode.DEAD) "💀" else "🌙", fontSize = 48.sp)
     state.info?.let {
-        Text(it, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Text(it.asString(), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun ActionContent(state: NuitUiState, actions: NuitActions, modifier: Modifier) {
     state.info?.let {
-        Text(it, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(it.asString(), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
     }
     state.witch?.let { witch ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (witch.canSave) {
-                FilterChip(selected = witch.save, onClick = actions::toggleSave, label = { Text("🧪 Potion de vie") })
+                FilterChip(selected = witch.save, onClick = actions::toggleSave, label = { Text(stringResource(R.string.nuit_witch_save)) })
             }
         }
         if (witch.canPoison) {
             Text(
-                "Potion de mort : touche un joueur pour l'empoisonner (facultatif).",
+                stringResource(R.string.nuit_witch_poison_hint),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
             )
@@ -134,14 +138,14 @@ private fun ActionContent(state: NuitUiState, actions: NuitActions, modifier: Mo
     )
     state.confirmLabel?.let { label ->
         PrimaryButton(
-            text = label,
+            text = label.asString(),
             onClick = actions::confirm,
             enabled = state.canConfirm,
             danger = state.mode != NightMode.SEER,
         )
     }
     if (state.mode == NightMode.WITCH) {
-        SecondaryButton(text = "Ne rien faire", onClick = actions::skipWitch)
+        SecondaryButton(text = stringResource(R.string.nuit_witch_skip), onClick = actions::skipWitch)
     }
 }
 
@@ -156,9 +160,9 @@ private fun NuitScreenPreview() {
             mode = NightMode.WOLVES,
             cells = listOf("Léa", "Tom", "Inès", "Hugo", "Sam").map { PlayerCell(it, it, null, selectable = true, danger = true) },
             selectedId = "Tom",
-            confirmLabel = "Dévorer Tom",
+            confirmLabel = text(R.string.nuit_confirm_devour, "Tom"),
             canConfirm = true,
-            info = "Choisissez ensemble une victime : la meute doit être unanime.",
+            info = text(R.string.nuit_info_wolves),
         ),
         actions = object : NuitActions {},
     )

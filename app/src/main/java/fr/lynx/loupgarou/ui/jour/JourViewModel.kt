@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.ui.jour
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.Validation
 import fr.lynx.loupgarou.domain.model.ActionKind
 import fr.lynx.loupgarou.domain.model.GameState
@@ -11,8 +12,12 @@ import fr.lynx.loupgarou.domain.model.PlayerAction
 import fr.lynx.loupgarou.domain.usecase.LeaveRoomUseCase
 import fr.lynx.loupgarou.domain.usecase.ObserveGameStateUseCase
 import fr.lynx.loupgarou.domain.usecase.SendActionUseCase
+import fr.lynx.loupgarou.ui.common.UiText
 import fr.lynx.loupgarou.ui.common.label
-import fr.lynx.loupgarou.ui.common.withArticle
+import fr.lynx.loupgarou.ui.common.labelRes
+import fr.lynx.loupgarou.ui.common.nameOf
+import fr.lynx.loupgarou.ui.common.text
+import fr.lynx.loupgarou.ui.common.withArticleRes
 import fr.lynx.loupgarou.ui.components.ChatLine
 import fr.lynx.loupgarou.ui.components.PlayerCell
 import fr.lynx.loupgarou.ui.components.VoteEntry
@@ -37,18 +42,18 @@ data class JourUiState(
     val deadline: Long? = null,
     val durationMs: Long = 0,
     val mode: DayMode = DayMode.ANNOUNCE,
-    val announcements: List<String> = emptyList(),
+    val announcements: List<UiText> = emptyList(),
     val cells: List<PlayerCell> = emptyList(),
     val voteEntries: List<VoteEntry> = emptyList(),
     val selectedId: String? = null,
     val myVoteName: String? = null,
-    val confirmLabel: String? = null,
+    val confirmLabel: UiText? = null,
     val canConfirm: Boolean = false,
     val canSkipDebate: Boolean = false,
     val spectator: Boolean = false,
     val chatLines: List<ChatLine> = emptyList(),
     val canChat: Boolean = false,
-    val chatHint: String? = null,
+    val chatHint: UiText? = null,
 )
 
 data class DaySelection(val stepKey: String = "", val targetId: String? = null)
@@ -69,17 +74,23 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
     val selectedName = player(local.targetId)?.name
 
     val announcements = deaths.filter { it.day == day }.map { death ->
-        val name = player(death.playerId)?.name ?: "?"
-        val role = death.role?.withArticle?.let { " C'était $it." }.orEmpty()
-        "$name ${death.cause.label}.$role"
+        val name = nameOf(death.playerId)
+        val cause = text(death.cause.labelRes)
+        death.role?.let { text(R.string.jour_announcement_role, name, cause, text(it.withArticleRes)) }
+            ?: text(R.string.jour_announcement, name, cause)
     }
 
     val cells = players.map { p ->
         PlayerCell(
             id = p.id,
-            name = if (p.id == me.id) "${p.name} (toi)" else p.name,
+            name = p.name,
+            isMe = p.id == me.id,
             avatarUrl = p.avatarUrl,
-            caption = if (!p.alive) "💀 ${p.role?.label.orEmpty()}" else null,
+            caption = when {
+                p.alive -> null
+                p.role != null -> text(R.string.jour_caption_dead_role, p.role.label)
+                else -> text(R.string.jour_caption_dead)
+            },
             selectable = mode == DayMode.HUNTER_SHOOT && p.id in targets,
             dimmed = !p.alive,
             danger = mode == DayMode.HUNTER_SHOOT,
@@ -95,11 +106,12 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
                 val votes = counts[p.id] ?: 0
                 VoteEntry(
                     id = p.id,
-                    name = if (p.id == me.id) "${p.name} (toi)" else p.name,
+                    name = p.name,
                     avatarUrl = p.avatarUrl,
                     votes = votes,
                     selectable = p.id in targets,
                     leading = max > 0 && votes == max,
+                    isMe = p.id == me.id,
                 )
             }
             .sortedWith(compareByDescending<VoteEntry> { it.votes }.thenBy { it.name })
@@ -107,16 +119,16 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
 
     val (confirmLabel, canConfirm) = when (mode) {
         DayMode.VOTE -> if (action == null) null to false
-            else (selectedName?.let { "Voter contre $it" } ?: "Touche un suspect") to
+            else (selectedName?.let { text(R.string.jour_vote_against, it) } ?: text(R.string.jour_touch_suspect)) to
                 (local.targetId != null && local.targetId != myVote)
-        DayMode.HUNTER_SHOOT -> (selectedName?.let { "Tirer sur $it" } ?: "Choisis ta cible") to (local.targetId != null)
+        DayMode.HUNTER_SHOOT -> (selectedName?.let { text(R.string.jour_shoot, it) } ?: text(R.string.jour_choose_target)) to (local.targetId != null)
         else -> null to false
     }
 
     val chatLines = chat.map { message ->
         ChatLine(
             id = message.id,
-            author = player(message.playerId)?.name ?: "?",
+            author = player(message.playerId)?.name,
             text = message.text,
             mine = message.playerId == me.id,
         )
@@ -124,8 +136,8 @@ fun GameState.toJourUiState(selection: DaySelection): JourUiState {
     val canChat = mode == DayMode.DEBATE && chatOpen
     val chatHint = when {
         mode != DayMode.DEBATE || canChat -> null
-        !me.alive -> "Les morts ne parlent pas : tu peux seulement lire."
-        else -> "Le chat est fermé."
+        !me.alive -> text(R.string.chat_dead)
+        else -> text(R.string.chat_closed)
     }
 
     return JourUiState(

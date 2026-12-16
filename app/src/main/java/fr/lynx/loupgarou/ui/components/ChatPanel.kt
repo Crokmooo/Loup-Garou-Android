@@ -27,13 +27,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.Validation
+import fr.lynx.loupgarou.ui.common.UiText
+import fr.lynx.loupgarou.ui.common.asString
 
 @Immutable
-data class ChatLine(val id: Long, val author: String, val text: String, val mine: Boolean)
+/** [author] vaut null si le joueur n'est plus dans la room : l'écran affiche « ? ». */
+data class ChatLine(val id: Long, val author: String?, val text: String, val mine: Boolean)
 
 @Composable
 fun ChatPanel(
@@ -41,7 +46,7 @@ fun ChatPanel(
     canWrite: Boolean,
     onSend: (String) -> Unit,
     modifier: Modifier = Modifier,
-    closedHint: String? = null,
+    closedHint: UiText? = null,
 ) {
     var draft by rememberSaveable { mutableStateOf("") }
     val listState = rememberLazyListState()
@@ -67,7 +72,7 @@ fun ChatPanel(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             if (lines.isEmpty()) {
                 Text(
-                    "Aucun message pour l'instant.",
+                    stringResource(R.string.chat_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.align(Alignment.Center),
@@ -77,7 +82,7 @@ fun ChatPanel(
                 items(lines, key = { it.id }) { line ->
                     Row {
                         Text(
-                            "${line.author} : ",
+                            stringResource(R.string.chat_author, line.author ?: stringResource(R.string.common_unknown)),
                             fontWeight = FontWeight.Bold,
                             color = if (line.mine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                         )
@@ -91,17 +96,17 @@ fun ChatPanel(
                 OutlinedTextField(
                     value = draft,
                     onValueChange = { draft = it.take(Validation.CHAT_MAX_LENGTH) },
-                    placeholder = { Text("Accuse, défends-toi…") },
+                    placeholder = { Text(stringResource(R.string.chat_placeholder)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { send() }),
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = send, enabled = canSend) { Text("Envoyer") }
+                TextButton(onClick = send, enabled = canSend) { Text(stringResource(R.string.chat_send)) }
             }
         } else if (closedHint != null) {
             Text(
-                closedHint,
+                closedHint.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

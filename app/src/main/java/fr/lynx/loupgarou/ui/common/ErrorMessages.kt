@@ -1,28 +1,38 @@
 package fr.lynx.loupgarou.ui.common
 
+import androidx.annotation.StringRes
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.domain.Validation
 import fr.lynx.loupgarou.domain.model.GameError
 import fr.lynx.loupgarou.domain.model.GameException
 
-fun GameError.toMessage(): String = when (this) {
-    GameError.ROOM_NOT_FOUND -> "Code invalide : aucune room ne correspond."
-    GameError.ROOM_FULL -> "Cette room est pleine."
-    GameError.GAME_ALREADY_STARTED -> "La partie a déjà commencé."
-    GameError.NAME_TAKEN -> "Ce pseudo est déjà pris dans cette room."
-    GameError.INVALID_NAME -> "Ton pseudo doit faire entre 3 et 16 caractères."
-    GameError.NOT_HOST -> "Seul l'hôte peut faire ça."
-    GameError.NOT_ENOUGH_PLAYERS -> "Pas assez de joueurs pour lancer la partie."
-    GameError.PLAYERS_NOT_READY -> "Tous les joueurs ne sont pas prêts."
-    GameError.ACTION_NOT_ALLOWED -> "Ce n'est pas ton tour."
-    GameError.CHAT_CLOSED -> "Le chat n'est ouvert que pendant le débat."
-    GameError.INVALID_MESSAGE -> "Ton message est vide ou trop long."
-    GameError.UNAUTHORIZED -> "Ta place dans la room a expiré."
-    GameError.NETWORK -> "Pas de réseau ou serveur injoignable."
-    GameError.TIMEOUT -> "Le serveur met trop de temps à répondre."
-    GameError.SERVER -> "Le serveur a rencontré un problème."
-    GameError.UNKNOWN -> "Une erreur inattendue est survenue."
+@get:StringRes
+val GameError.messageRes: Int
+    get() = when (this) {
+        GameError.ROOM_NOT_FOUND -> R.string.error_room_not_found
+        GameError.ROOM_FULL -> R.string.error_room_full
+        GameError.GAME_ALREADY_STARTED -> R.string.error_game_already_started
+        GameError.NAME_TAKEN -> R.string.error_name_taken
+        GameError.INVALID_NAME -> R.string.error_invalid_name
+        GameError.NOT_HOST -> R.string.error_not_host
+        GameError.NOT_ENOUGH_PLAYERS -> R.string.error_not_enough_players
+        GameError.PLAYERS_NOT_READY -> R.string.error_players_not_ready
+        GameError.ACTION_NOT_ALLOWED -> R.string.error_action_not_allowed
+        GameError.CHAT_CLOSED -> R.string.error_chat_closed
+        GameError.INVALID_MESSAGE -> R.string.error_invalid_message
+        GameError.UNAUTHORIZED -> R.string.error_unauthorized
+        GameError.NETWORK -> R.string.error_network
+        GameError.TIMEOUT -> R.string.error_timeout
+        GameError.SERVER -> R.string.error_server
+        GameError.UNKNOWN -> R.string.error_unknown
+    }
+
+fun GameError.toMessage(): UiText = when (this) {
+    GameError.INVALID_NAME -> text(messageRes, Validation.PSEUDO_MIN, Validation.PSEUDO_MAX)
+    else -> text(messageRes)
 }
 
-fun Throwable.toMessage(): String = ((this as? GameException)?.error ?: GameError.UNKNOWN).toMessage()
+fun Throwable.toMessage(): UiText = ((this as? GameException)?.error ?: GameError.UNKNOWN).toMessage()
 
 /** Les erreurs qui méritent un bouton « Réessayer ». */
 val Throwable.isRetryable: Boolean

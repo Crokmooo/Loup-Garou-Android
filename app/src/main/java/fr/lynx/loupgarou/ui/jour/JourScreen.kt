@@ -21,11 +21,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.ui.common.asString
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.components.ChatPanel
 import fr.lynx.loupgarou.ui.components.ConfirmDialog
 import fr.lynx.loupgarou.ui.components.NarrationBanner
@@ -64,22 +68,22 @@ fun JourScreen(state: JourUiState, actions: JourActions) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(Modifier.fillMaxWidth()) {
-            TextButton(onClick = { confirmLeave = true }) { Text("Quitter") }
+            TextButton(onClick = { confirmLeave = true }) { Text(stringResource(R.string.common_quit)) }
             Spacer(Modifier.weight(1f))
         }
         if (state.loading) {
             CircularProgressIndicator()
             return@Column
         }
-        Text("Jour ${state.day}", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.jour_title, state.day), style = MaterialTheme.typography.headlineMedium)
         state.announcements.forEach {
-            Text(it, color = MaterialTheme.colorScheme.tertiary, textAlign = TextAlign.Center)
+            Text(it.asString(), color = MaterialTheme.colorScheme.tertiary, textAlign = TextAlign.Center)
         }
         PhaseTimer(deadline = state.deadline, durationMs = state.durationMs, color = MaterialTheme.colorScheme.onSurface)
         NarrationBanner(state.narration)
         if (state.spectator) {
             Text(
-                "Tu es éliminé : tu suis la partie en spectateur.",
+                stringResource(R.string.jour_spectator),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -93,7 +97,7 @@ fun JourScreen(state: JourUiState, actions: JourActions) {
                     onSelect = actions::select,
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                 )
-                state.myVoteName?.let { Text("Ton vote : $it", style = MaterialTheme.typography.labelLarge) }
+                state.myVoteName?.let { Text(stringResource(R.string.jour_my_vote, it), style = MaterialTheme.typography.labelLarge) }
             }
             DayMode.DEBATE -> {
                 PlayerGrid(
@@ -118,20 +122,20 @@ fun JourScreen(state: JourUiState, actions: JourActions) {
 
         state.confirmLabel?.let { label ->
             PrimaryButton(
-                text = label,
+                text = label.asString(),
                 onClick = actions::confirm,
                 enabled = state.canConfirm,
                 danger = state.mode == DayMode.HUNTER_SHOOT,
             )
         }
-        if (state.canSkipDebate) SecondaryButton(text = "Passer directement au vote", onClick = actions::skipDebate)
+        if (state.canSkipDebate) SecondaryButton(text = stringResource(R.string.jour_skip_debate), onClick = actions::skipDebate)
     }
 
     if (confirmLeave) {
         ConfirmDialog(
-            title = "Quitter la partie ?",
-            text = "Ton personnage sera considéré comme mort pour le reste de la partie.",
-            confirmLabel = "Quitter",
+            title = stringResource(R.string.leave_game_title),
+            text = stringResource(R.string.leave_game_text),
+            confirmLabel = stringResource(R.string.common_quit),
             onConfirm = { confirmLeave = false; actions.leave() },
             onDismiss = { confirmLeave = false },
         )
@@ -148,13 +152,15 @@ private fun JourScreenPreview() {
                 day = 2,
                 narration = "Le débat est clos : votez pour éliminer un suspect.",
                 mode = DayMode.VOTE,
-                announcements = listOf("Tom a été dévoré par les loups-garous. C'était un villageois."),
+                announcements = listOf(
+                    text(R.string.jour_announcement_role, "Tom", text(R.string.death_devoured), text(R.string.role_villager_article)),
+                ),
                 voteEntries = listOf(
                     VoteEntry("1", "Hugo", null, 3, true, true),
                     VoteEntry("2", "Inès", null, 1, true, false),
                     VoteEntry("3", "Léa", null, 0, true, false),
                 ),
-                confirmLabel = "Voter contre Hugo",
+                confirmLabel = text(R.string.jour_vote_against, "Hugo"),
                 canConfirm = true,
                 selectedId = "1",
             ),

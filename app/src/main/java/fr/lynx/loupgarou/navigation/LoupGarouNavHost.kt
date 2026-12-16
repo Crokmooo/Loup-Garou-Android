@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -19,8 +20,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.model.GameEvent
 import fr.lynx.loupgarou.ui.accueil.AccueilRoute
+import fr.lynx.loupgarou.ui.common.resolve
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.common.toMessage
 import fr.lynx.loupgarou.ui.fin.FinRoute
 import fr.lynx.loupgarou.ui.game.GameNavigationViewModel
@@ -38,6 +42,7 @@ fun LoupGarouNavHost(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val resources = LocalResources.current
     val screen by gameNavigation.screen.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -63,11 +68,11 @@ fun LoupGarouNavHost(
     LaunchedEffect(gameNavigation) {
         gameNavigation.events.collect { event ->
             val message = when (event) {
-                GameEvent.Kicked -> "Tu as été exclu de la room."
-                GameEvent.RoomClosed -> "La room a été fermée."
+                GameEvent.Kicked -> text(R.string.event_kicked)
+                GameEvent.RoomClosed -> text(R.string.event_room_closed)
                 is GameEvent.ActionRejected -> event.error.toMessage()
             }
-            scope.launch { snackbar.showSnackbar(message) }
+            scope.launch { snackbar.showSnackbar(message.resolve(resources)) }
             if (event !is GameEvent.ActionRejected && navController.currentDestination?.route in Destinations.GAME_ROUTES) {
                 backToRooms()
             }

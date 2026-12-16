@@ -24,13 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.model.Role
-import fr.lynx.loupgarou.ui.common.description
+import fr.lynx.loupgarou.ui.common.descriptionRes
 import fr.lynx.loupgarou.ui.common.emoji
-import fr.lynx.loupgarou.ui.common.label
+import fr.lynx.loupgarou.ui.common.labelRes
 
 /**
  * Carte de rôle face cachée : on la retourne en maintenant un appui long,
@@ -74,7 +76,7 @@ fun RoleCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🌙", fontSize = 40.sp)
                     Text(
-                        "Maintiens appuyé pour voir ton rôle",
+                        stringResource(R.string.role_card_hold),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                     )
@@ -87,15 +89,15 @@ fun RoleCard(
                     modifier = Modifier.graphicsLayer { rotationY = 180f },
                 ) {
                     Text(role?.emoji ?: "❔", fontSize = 40.sp)
-                    Text(role?.label ?: "Rôle inconnu", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(role?.labelRes ?: R.string.role_card_unknown), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        role?.description.orEmpty(),
+                        role?.let { stringResource(it.descriptionRes) }.orEmpty(),
                         style = MaterialTheme.typography.bodySmall,
                         textAlign = TextAlign.Center,
                     )
                     if (teammates.isNotEmpty()) {
                         Text(
-                            "Ta meute : ${teammates.joinToString()}",
+                            stringResource(R.string.role_card_pack, teammates.joinToString()),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.tertiary,
                         )

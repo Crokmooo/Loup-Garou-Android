@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.ui.nuit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.model.ActionKind
 import fr.lynx.loupgarou.domain.model.GameState
 import fr.lynx.loupgarou.domain.model.Phase
@@ -11,7 +12,10 @@ import fr.lynx.loupgarou.domain.model.Role
 import fr.lynx.loupgarou.domain.usecase.LeaveRoomUseCase
 import fr.lynx.loupgarou.domain.usecase.ObserveGameStateUseCase
 import fr.lynx.loupgarou.domain.usecase.SendActionUseCase
+import fr.lynx.loupgarou.ui.common.UiText
 import fr.lynx.loupgarou.ui.common.label
+import fr.lynx.loupgarou.ui.common.nameOf
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.components.PlayerCell
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -45,9 +49,9 @@ data class NuitUiState(
     val mode: NightMode = NightMode.SLEEPING,
     val cells: List<PlayerCell> = emptyList(),
     val selectedId: String? = null,
-    val confirmLabel: String? = null,
+    val confirmLabel: UiText? = null,
     val canConfirm: Boolean = false,
-    val info: String? = null,
+    val info: UiText? = null,
     val witch: WitchUi? = null,
 )
 
@@ -80,16 +84,17 @@ fun GameState.toNuitUiState(selection: NightSelection): NuitUiState {
         NightMode.WOLVES, NightMode.SEER, NightMode.WITCH -> alivePlayers.map { p ->
             PlayerCell(
                 id = p.id,
-                name = if (p.id == me.id) "${p.name} (toi)" else p.name,
+                name = p.name,
+                isMe = p.id == me.id,
                 avatarUrl = p.avatarUrl,
                 caption = when (mode) {
                     NightMode.WOLVES -> when {
-                        p.role == Role.WEREWOLF -> "Loup"
-                        (wolfVoteCount[p.id] ?: 0) > 0 -> "🐺 × ${wolfVoteCount[p.id]}"
+                        p.role == Role.WEREWOLF -> text(R.string.nuit_caption_wolf)
+                        (wolfVoteCount[p.id] ?: 0) > 0 -> text(R.string.nuit_caption_wolf_votes, wolfVoteCount.getValue(p.id))
                         else -> null
                     }
                     NightMode.SEER -> seenRoles[p.id]?.label
-                    else -> if (p.id == witch?.victimId) "Attaqué·e" else null
+                    else -> if (p.id == witch?.victimId) text(R.string.nuit_caption_attacked) else null
                 },
                 selectable = p.id in targets,
                 danger = mode != NightMode.SEER,
@@ -108,23 +113,23 @@ fun GameState.toNuitUiState(selection: NightSelection): NuitUiState {
     } else null
 
     val (confirmLabel, canConfirm) = when (mode) {
-        NightMode.WOLVES -> (selectedName?.let { "Dévorer $it" } ?: "Choisis une victime") to
+        NightMode.WOLVES -> (selectedName?.let { text(R.string.nuit_confirm_devour, it) } ?: text(R.string.nuit_choose_victim)) to
             (local.targetId != null && local.targetId != myVote)
         NightMode.SEER -> if (todaySeerResult != null) null to false
-            else (selectedName?.let { "Sonder $it" } ?: "Choisis un joueur") to (local.targetId != null)
-        NightMode.WITCH -> "Valider mes potions" to (local.save || local.targetId != null)
+            else (selectedName?.let { text(R.string.nuit_confirm_look, it) } ?: text(R.string.nuit_choose_player)) to (local.targetId != null)
+        NightMode.WITCH -> text(R.string.nuit_witch_confirm) to (local.save || local.targetId != null)
         else -> null to false
     }
 
     val info = when (mode) {
-        NightMode.INTRO -> "Découvre ton rôle en secret, puis ferme les yeux."
-        NightMode.WOLVES -> myVote?.let { "Ton vote : ${player(it)?.name}. La meute doit être unanime." }
-            ?: "Choisissez ensemble une victime : la meute doit être unanime."
-        NightMode.SEER -> todaySeerResult?.let { "${player(it.playerId)?.name} est ${it.role.label}." }
-            ?: "Choisis un joueur dont tu veux découvrir le rôle."
-        NightMode.WITCH -> witchUi?.victimName?.let { "Les loups ont attaqué $it." } ?: "Personne n'a été attaqué cette nuit."
-        NightMode.SLEEPING -> "Le village dort… Garde les yeux fermés."
-        NightMode.DEAD -> "Tu es mort : tu observes la nuit en silence."
+        NightMode.INTRO -> text(R.string.nuit_info_intro)
+        NightMode.WOLVES -> myVote?.let { text(R.string.nuit_info_wolves_voted, nameOf(it)) }
+            ?: text(R.string.nuit_info_wolves)
+        NightMode.SEER -> todaySeerResult?.let { text(R.string.nuit_info_seer_result, nameOf(it.playerId), it.role.label) }
+            ?: text(R.string.nuit_info_seer)
+        NightMode.WITCH -> witchUi?.victimName?.let { text(R.string.nuit_info_witch_victim, it) } ?: text(R.string.nuit_info_witch_none)
+        NightMode.SLEEPING -> text(R.string.nuit_info_sleeping)
+        NightMode.DEAD -> text(R.string.nuit_info_dead)
     }
 
     return NuitUiState(

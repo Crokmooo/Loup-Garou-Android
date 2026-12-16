@@ -21,6 +21,7 @@ import fr.lynx.loupgarou.util.FakeGameRepository
 import fr.lynx.loupgarou.util.MainDispatcherRule
 import fr.lynx.loupgarou.util.gameState
 import fr.lynx.loupgarou.util.player
+import fr.lynx.loupgarou.util.text
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -57,7 +58,7 @@ class JourViewModelTest {
         val ui = gameState(me, players, phase = Phase.DAY_ANNOUNCE, day = 2, deaths = listOf(nightDeath))
             .toJourUiState(DaySelection())
         assertEquals(DayMode.ANNOUNCE, ui.mode)
-        assertEquals(listOf("Tom a été dévoré par les loups-garous. C'était un villageois."), ui.announcements)
+        assertEquals(listOf("Tom a été dévoré par les loups-garous. C'était un villageois."), ui.announcements.map { it.text() })
         assertTrue(ui.cells.first { it.id == "tom" }.dimmed)
     }
 
@@ -85,7 +86,7 @@ class JourViewModelTest {
         assertFalse(entries.first { it.id == "max" }.selectable) // on ne vote pas contre soi
 
         vm.select("hugo")
-        assertEquals("Voter contre Hugo", vm.state.value.confirmLabel)
+        assertEquals("Voter contre Hugo", vm.state.value.confirmLabel?.text())
         vm.confirm()
         assertEquals(listOf<PlayerAction>(PlayerAction.DayVote("hugo")), game.sent)
     }
@@ -117,7 +118,7 @@ class JourViewModelTest {
         val vm = viewModel()
         assertEquals(DayMode.HUNTER_SHOOT, vm.state.value.mode)
         vm.select("ines")
-        assertEquals("Tirer sur Ines", vm.state.value.confirmLabel)
+        assertEquals("Tirer sur Ines", vm.state.value.confirmLabel?.text())
         vm.confirm()
         assertEquals(listOf<PlayerAction>(PlayerAction.HunterShoot("ines")), game.sent)
 
@@ -153,7 +154,7 @@ class JourViewModelTest {
         val vm = viewModel()
         assertFalse(vm.state.value.canChat)
         assertEquals(1, vm.state.value.chatLines.size)
-        assertEquals("Les morts ne parlent pas : tu peux seulement lire.", vm.state.value.chatHint)
+        assertEquals("Les morts ne parlent pas : tu peux seulement lire.", vm.state.value.chatHint?.text())
         vm.sendChat("Vengeance !")
         assertTrue(game.sent.isEmpty())
     }

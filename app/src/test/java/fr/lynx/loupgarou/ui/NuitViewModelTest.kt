@@ -20,6 +20,7 @@ import fr.lynx.loupgarou.util.FakeGameRepository
 import fr.lynx.loupgarou.util.MainDispatcherRule
 import fr.lynx.loupgarou.util.gameState
 import fr.lynx.loupgarou.util.player
+import fr.lynx.loupgarou.util.text
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -89,13 +90,13 @@ class NuitViewModelTest {
         )
         val vm = viewModel()
         assertEquals(NightMode.WOLVES, vm.state.value.mode)
-        assertEquals("🐺 × 1", vm.state.value.cells.first { it.id == "tom" }.caption)
+        assertEquals("🐺 × 1", vm.state.value.cells.first { it.id == "tom" }.caption?.text())
         assertFalse(vm.state.value.canConfirm)
 
         vm.select("hugo") // un loup n'est pas une cible
         assertNull(vm.state.value.selectedId)
         vm.select("tom")
-        assertEquals("Dévorer Tom", vm.state.value.confirmLabel)
+        assertEquals("Dévorer Tom", vm.state.value.confirmLabel?.text())
         vm.confirm()
         assertEquals(listOf(PlayerAction.WolfVote("tom")), game.sent)
     }
@@ -108,7 +109,7 @@ class NuitViewModelTest {
         )
         val vm = viewModel()
         vm.select("max")
-        assertEquals("Sonder Max", vm.state.value.confirmLabel)
+        assertEquals("Sonder Max", vm.state.value.confirmLabel?.text())
         vm.confirm()
         assertEquals(listOf(PlayerAction.SeerLook("max")), game.sent)
 
@@ -118,7 +119,7 @@ class NuitViewModelTest {
             seerResults = listOf(SeerResult(1, "max", Role.WEREWOLF)),
         )
         assertEquals(NightMode.SEER, vm.state.value.mode)
-        assertEquals("Max est Loup-Garou.", vm.state.value.info)
+        assertEquals("Max est Loup-Garou.", vm.state.value.info?.text())
         assertEquals("Loup-Garou", vm.state.value.cells.first { it.id == "max" }.caption)
         assertFalse(vm.state.value.canConfirm)
     }
@@ -142,7 +143,7 @@ class NuitViewModelTest {
         val vm = viewModel()
         val ui = vm.state.value
         assertEquals(NightMode.WITCH, ui.mode)
-        assertEquals("Les loups ont attaqué Tom.", ui.info)
+        assertEquals("Les loups ont attaqué Tom.", ui.info?.text())
         assertTrue(ui.witch!!.canSave)
         assertFalse(ui.canConfirm)
 
