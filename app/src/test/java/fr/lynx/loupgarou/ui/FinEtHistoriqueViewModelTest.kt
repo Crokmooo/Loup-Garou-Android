@@ -24,6 +24,7 @@ import fr.lynx.loupgarou.util.FakeGameRepository
 import fr.lynx.loupgarou.util.MainDispatcherRule
 import fr.lynx.loupgarou.util.gameState
 import fr.lynx.loupgarou.util.player
+import fr.lynx.loupgarou.util.text
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -57,13 +58,13 @@ class FinEtHistoriqueViewModelTest {
     @Test
     fun `fin de partie - vainqueur, roles reveles et resume`() {
         val ui = ended.toFinUiState()
-        assertEquals("Victoire !", ui.title)
-        assertEquals("Les villageois ont gagné", ui.subtitle)
-        assertEquals(listOf("Max · Voyante · en vie", "Hugo · Loup-Garou · éliminé"), ui.rows.map { it.text })
-        assertEquals("3 nuits · 2 votes du village", ui.summary.first())
-        assertEquals("Jour 2 : Hugo (Loup-Garou) a été éliminé par le village", ui.summary[1])
+        assertEquals("Victoire !", ui.title?.text())
+        assertEquals("Les villageois ont gagné", ui.subtitle?.text())
+        assertEquals(listOf("Max · Voyante · en vie", "Hugo · Loup-Garou · éliminé"), ui.rows.map { it.text.text() })
+        assertEquals("3 nuits · 2 votes du village", ui.summary.first().text())
+        assertEquals("Jour 2 : Hugo (Loup-Garou) a été éliminé par le village", ui.summary[1].text())
 
-        assertEquals("Défaite…", ended.copy(winner = Camp.WOLVES).toFinUiState().title)
+        assertEquals("Défaite…", ended.copy(winner = Camp.WOLVES).toFinUiState().title?.text())
     }
 
     @Test
@@ -75,7 +76,7 @@ class FinEtHistoriqueViewModelTest {
 
         game.state.value = ended.copy(narration = "autre message") // même partie : pas de doublon
         verify(parties, times(1)).record(any())
-        assertEquals("Victoire !", vm.state.value.title)
+        assertEquals("Victoire !", vm.state.value.title?.text())
 
         vm.replay()
         assertEquals(listOf<PlayerAction>(PlayerAction.Restart), game.sent)
@@ -94,7 +95,7 @@ class FinEtHistoriqueViewModelTest {
         val ui = parties.toHistoriqueUiState(ZoneOffset.UTC)
         assertEquals(2, ui.played)
         assertEquals(1, ui.wins)
-        assertEquals(listOf("12/11 · Loup-Garou · Victoire", "10/11 · Voyante · Défaite"), ui.items.map { it.text })
+        assertEquals(listOf("12/11 · Loup-Garou · Victoire", "10/11 · Voyante · Défaite"), ui.items.map { it.text.text() })
 
         val repository = mock<PartieRepository> { on { this.parties } doReturn flowOf(parties) }
         val vm = HistoriqueViewModel(ObserveHistoriqueUseCase(repository))

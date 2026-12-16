@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.ui.rooms
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.CompositionSuggester
 import fr.lynx.loupgarou.domain.Validation
 import fr.lynx.loupgarou.domain.model.RoleComposition
@@ -11,7 +12,9 @@ import fr.lynx.loupgarou.domain.model.Session
 import fr.lynx.loupgarou.domain.usecase.CreateRoomUseCase
 import fr.lynx.loupgarou.domain.usecase.JoinRoomUseCase
 import fr.lynx.loupgarou.domain.usecase.ResumeSessionUseCase
+import fr.lynx.loupgarou.ui.common.UiText
 import fr.lynx.loupgarou.ui.common.isRetryable
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.common.toMessage
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -35,10 +38,10 @@ data class RoomsUiState(
     val code: String = "",
     val loading: Boolean = false,
     val resuming: Boolean = true,
-    val error: String? = null,
+    val error: UiText? = null,
     val canRetry: Boolean = false,
 ) {
-    val compositionError: String?
+    val compositionError: UiText?
         get() = CompositionSuggester.validate(composition, playerCount)?.toMessage()
 
     val isSuggestedComposition: Boolean
@@ -174,8 +177,8 @@ class RoomsViewModel @Inject constructor(
     }
 }
 
-fun CompositionSuggester.CompositionError.toMessage(): String = when (this) {
-    CompositionSuggester.CompositionError.NO_WEREWOLF -> "Il faut au moins un loup-garou."
-    CompositionSuggester.CompositionError.TOO_MANY_WEREWOLVES -> "Trop de loups : ils doivent être moins nombreux que les villageois."
-    CompositionSuggester.CompositionError.TOO_MANY_ROLES -> "Trop de rôles spéciaux pour ce nombre de joueurs."
+fun CompositionSuggester.CompositionError.toMessage(): UiText = when (this) {
+    CompositionSuggester.CompositionError.NO_WEREWOLF -> text(R.string.composition_error_no_werewolf)
+    CompositionSuggester.CompositionError.TOO_MANY_WEREWOLVES -> text(R.string.composition_error_too_many_werewolves)
+    CompositionSuggester.CompositionError.TOO_MANY_ROLES -> text(R.string.composition_error_too_many_roles)
 }

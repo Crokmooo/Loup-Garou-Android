@@ -1,3 +1,224 @@
 <resources>
     <string name="app_name">Loup-Garou</string>
+
+    <!-- Commun -->
+    <string name="common_quit">Quitter</string>
+    <string name="common_cancel">Annuler</string>
+    <string name="common_back_home">← Accueil</string>
+    <string name="common_retry">Réessayer</string>
+    <string name="common_unknown">\?</string>
+    <string name="player_me">%1$s (toi)</string>
+    <string name="player_avatar_description">Avatar de %1$s</string>
+    <string name="leave_game_title">Quitter la partie ?</string>
+    <string name="leave_game_text">Ton personnage sera considéré comme mort pour le reste de la partie.</string>
+    <string name="event_kicked">Tu as été exclu de la room.</string>
+    <string name="event_room_closed">La room a été fermée.</string>
+
+    <!-- Rôles -->
+    <string name="role_villager">Villageois</string>
+    <string name="role_werewolf">Loup-Garou</string>
+    <string name="role_seer">Voyante</string>
+    <string name="role_witch">Sorcière</string>
+    <string name="role_hunter">Chasseur</string>
+    <string name="role_villager_article">un villageois</string>
+    <string name="role_werewolf_article">un loup-garou</string>
+    <string name="role_seer_article">la voyante</string>
+    <string name="role_witch_article">la sorcière</string>
+    <string name="role_hunter_article">le chasseur</string>
+    <string name="role_villager_description">Démasque les loups pendant le débat et vote juste.</string>
+    <string name="role_werewolf_description">Chaque nuit, dévore un villageois avec ta meute. Le jour, fais-toi discret.</string>
+    <string name="role_seer_description">Chaque nuit, découvre le vrai rôle d\'un joueur.</string>
+    <string name="role_witch_description">Une potion de vie, une potion de mort : une seule fois chacune.</string>
+    <string name="role_hunter_description">Si tu meurs, tu emportes un joueur de ton choix avec toi.</string>
+    <string name="role_card_hold">Maintiens appuyé pour voir ton rôle</string>
+    <string name="role_card_unknown">Rôle inconnu</string>
+    <string name="role_card_pack">Ta meute : %1$s</string>
+    <string name="camp_village_won">Les villageois ont gagné</string>
+    <string name="camp_wolves_won">Les loups-garous ont gagné</string>
+    <string name="death_devoured">a été dévoré par les loups-garous</string>
+    <string name="death_poisoned">a été empoisonné par la sorcière</string>
+    <string name="death_voted">a été éliminé par le village</string>
+    <string name="death_shot">a été abattu par le chasseur</string>
+    <string name="death_left">a quitté la partie</string>
+
+    <!-- Composition -->
+    <plurals name="composition_werewolves">
+        <item quantity="one">%d loup</item>
+        <item quantity="many">%d loups</item>
+        <item quantity="other">%d loups</item>
+    </plurals>
+    <plurals name="composition_villagers">
+        <item quantity="one">%d villageois</item>
+        <item quantity="many">%d villageois</item>
+        <item quantity="other">%d villageois</item>
+    </plurals>
+    <string name="composition_error_no_werewolf">Il faut au moins un loup-garou.</string>
+    <string name="composition_error_too_many_werewolves">Trop de loups : ils doivent être moins nombreux que les villageois.</string>
+    <string name="composition_error_too_many_roles">Trop de rôles spéciaux pour ce nombre de joueurs.</string>
+
+    <!-- Erreurs -->
+    <string name="error_room_not_found">Code invalide : aucune room ne correspond.</string>
+    <string name="error_room_full">Cette room est pleine.</string>
+    <string name="error_game_already_started">La partie a déjà commencé.</string>
+    <string name="error_name_taken">Ce pseudo est déjà pris dans cette room.</string>
+    <string name="error_invalid_name">Ton pseudo doit faire entre %1$d et %2$d caractères.</string>
+    <string name="error_not_host">Seul l\'hôte peut faire ça.</string>
+    <string name="error_not_enough_players">Pas assez de joueurs pour lancer la partie.</string>
+    <string name="error_players_not_ready">Tous les joueurs ne sont pas prêts.</string>
+    <string name="error_action_not_allowed">Ce n\'est pas ton tour.</string>
+    <string name="error_chat_closed">Le chat n\'est ouvert que pendant le débat.</string>
+    <string name="error_invalid_message">Ton message est vide ou trop long.</string>
+    <string name="error_unauthorized">Ta place dans la room a expiré.</string>
+    <string name="error_network">Pas de réseau ou serveur injoignable.</string>
+    <string name="error_timeout">Le serveur met trop de temps à répondre.</string>
+    <string name="error_server">Le serveur a rencontré un problème.</string>
+    <string name="error_unknown">Une erreur inattendue est survenue.</string>
+    <string name="pseudo_error_too_short">Ton pseudo doit faire au moins %1$d caractères.</string>
+    <string name="pseudo_error_too_long">Ton pseudo doit faire au plus %1$d caractères.</string>
+
+    <!-- Accueil -->
+    <string name="accueil_title">LOUP-GAROU</string>
+    <string name="accueil_tagline">Le village s\'endort…</string>
+    <string name="accueil_pseudo_label">Ton pseudo</string>
+    <string name="accueil_pseudo_hint">%1$d à %2$d caractères</string>
+    <string name="accueil_choose_avatar">Choisis ton avatar</string>
+    <string name="accueil_avatars_offline">Avatars hors ligne : avatar par défaut utilisé.</string>
+    <string name="accueil_more_avatars">Autres avatars</string>
+    <string name="accueil_play">Jouer</string>
+    <string name="accueil_history">Historique</string>
+    <string name="accueil_rules">Règles du jeu</string>
+
+    <!-- Rooms -->
+    <string name="rooms_title">Parties</string>
+    <string name="rooms_tab_create">Créer</string>
+    <string name="rooms_tab_join">Rejoindre</string>
+    <string name="rooms_resuming">Recherche d\'une partie en cours…</string>
+    <string name="rooms_player_count">Nombre de joueurs</string>
+    <string name="rooms_roles_title">Composition des rôles</string>
+    <string name="rooms_werewolves">🐺 Loups-garous</string>
+    <string name="rooms_seer">🔮 Voyante</string>
+    <string name="rooms_witch">🧪 Sorcière</string>
+    <string name="rooms_hunter">🏹 Chasseur</string>
+    <string name="rooms_reset_composition">Revenir à la composition proposée</string>
+    <string name="rooms_durations_title">Durée des phases</string>
+    <string name="rooms_night_duration">Chaque rôle la nuit</string>
+    <string name="rooms_debate_duration">Débat</string>
+    <string name="rooms_vote_duration">Vote</string>
+    <string name="rooms_create">Créer la room</string>
+    <string name="rooms_code_label">Entre le code de la partie</string>
+    <string name="rooms_code_placeholder" translatable="false">K7P2Q</string>
+    <string name="rooms_join">Rejoindre</string>
+
+    <!-- Lobby -->
+    <string name="lobby_reconnecting">Connexion…</string>
+    <string name="lobby_loading">Connexion à la room…</string>
+    <string name="lobby_title">Room %1$s</string>
+    <string name="lobby_player_count">%1$d / %2$d joueurs</string>
+    <string name="lobby_kick_hint">Appui long sur un joueur pour l\'exclure.</string>
+    <string name="lobby_share">Partager le code</string>
+    <string name="lobby_share_text">Rejoins ma partie de Loup-Garou avec le code %1$s !</string>
+    <string name="lobby_start">Lancer la partie</string>
+    <string name="lobby_add_bot">Ajouter un bot (démo)</string>
+    <string name="lobby_ready">Je suis prêt</string>
+    <string name="lobby_not_ready">Je ne suis plus prêt</string>
+    <string name="lobby_leave_title">Quitter la room ?</string>
+    <string name="lobby_leave_text">Tu pourras la rejoindre à nouveau avec le code %1$s.</string>
+    <string name="lobby_kick_title">Exclure %1$s ?</string>
+    <string name="lobby_kick_text">%1$s sera retiré de la room.</string>
+    <string name="lobby_kick_confirm">Exclure</string>
+    <string name="lobby_caption_host">★ Hôte</string>
+    <string name="lobby_caption_offline">Hors ligne</string>
+    <string name="lobby_caption_ready">✓ Prêt</string>
+    <string name="lobby_caption_not_ready">Pas prêt</string>
+    <plurals name="lobby_hint_missing">
+        <item quantity="one">Encore %d joueur pour pouvoir lancer.</item>
+        <item quantity="many">Encore %d joueurs pour pouvoir lancer.</item>
+        <item quantity="other">Encore %d joueurs pour pouvoir lancer.</item>
+    </plurals>
+    <string name="lobby_hint_waiting_ready">En attente que tout le monde soit prêt.</string>
+    <string name="lobby_hint_host_will_start">Tout le monde est prêt : l\'hôte va lancer la partie.</string>
+    <string name="lobby_durations">Nuit %1$s / rôle · Débat %2$s · Vote %3$s</string>
+
+    <!-- Nuit -->
+    <string name="nuit_title">Nuit %1$d</string>
+    <string name="nuit_witch_save">🧪 Potion de vie</string>
+    <string name="nuit_witch_poison_hint">Potion de mort : touche un joueur pour l\'empoisonner (facultatif).</string>
+    <string name="nuit_witch_skip">Ne rien faire</string>
+    <string name="nuit_witch_confirm">Valider mes potions</string>
+    <string name="nuit_caption_wolf">Loup</string>
+    <string name="nuit_caption_wolf_votes">🐺 × %1$d</string>
+    <string name="nuit_caption_attacked">Attaqué·e</string>
+    <string name="nuit_confirm_devour">Dévorer %1$s</string>
+    <string name="nuit_choose_victim">Choisis une victime</string>
+    <string name="nuit_confirm_look">Sonder %1$s</string>
+    <string name="nuit_choose_player">Choisis un joueur</string>
+    <string name="nuit_info_intro">Découvre ton rôle en secret, puis ferme les yeux.</string>
+    <string name="nuit_info_wolves_voted">Ton vote : %1$s. La meute doit être unanime.</string>
+    <string name="nuit_info_wolves">Choisissez ensemble une victime : la meute doit être unanime.</string>
+    <string name="nuit_info_seer_result">%1$s est %2$s.</string>
+    <string name="nuit_info_seer">Choisis un joueur dont tu veux découvrir le rôle.</string>
+    <string name="nuit_info_witch_victim">Les loups ont attaqué %1$s.</string>
+    <string name="nuit_info_witch_none">Personne n\'a été attaqué cette nuit.</string>
+    <string name="nuit_info_sleeping">Le village dort… Garde les yeux fermés.</string>
+    <string name="nuit_info_dead">Tu es mort : tu observes la nuit en silence.</string>
+
+    <!-- Jour -->
+    <string name="jour_title">Jour %1$d</string>
+    <string name="jour_spectator">Tu es éliminé : tu suis la partie en spectateur.</string>
+    <string name="jour_my_vote">Ton vote : %1$s</string>
+    <string name="jour_skip_debate">Passer directement au vote</string>
+    <string name="jour_announcement">%1$s %2$s.</string>
+    <string name="jour_announcement_role">%1$s %2$s. C\'était %3$s.</string>
+    <string name="jour_caption_dead">💀</string>
+    <string name="jour_caption_dead_role">💀 %1$s</string>
+    <string name="jour_vote_against">Voter contre %1$s</string>
+    <string name="jour_touch_suspect">Touche un suspect</string>
+    <string name="jour_shoot">Tirer sur %1$s</string>
+    <string name="jour_choose_target">Choisis ta cible</string>
+    <plurals name="vote_count">
+        <item quantity="one">%d vote</item>
+        <item quantity="many">%d votes</item>
+        <item quantity="other">%d votes</item>
+    </plurals>
+
+    <!-- Chat -->
+    <string name="chat_empty">Aucun message pour l\'instant.</string>
+    <string name="chat_author">"%1$s : "</string>
+    <string name="chat_placeholder">Accuse, défends-toi…</string>
+    <string name="chat_send">Envoyer</string>
+    <string name="chat_dead">Les morts ne parlent pas : tu peux seulement lire.</string>
+    <string name="chat_closed">Le chat est fermé.</string>
+
+    <!-- Fin -->
+    <string name="fin_victory">Victoire !</string>
+    <string name="fin_defeat">Défaite…</string>
+    <string name="fin_ended">Partie terminée</string>
+    <string name="fin_summary_title">Résumé</string>
+    <string name="fin_replay">Rejouer</string>
+    <string name="fin_back_home">Retour à l\'accueil</string>
+    <string name="fin_row">%1$s · %2$s · %3$s</string>
+    <string name="fin_alive">en vie</string>
+    <string name="fin_eliminated">éliminé</string>
+    <string name="fin_night">Nuit %1$d</string>
+    <string name="fin_day">Jour %1$d</string>
+    <string name="fin_elimination">%1$s : %2$s (%3$s) %4$s</string>
+    <plurals name="fin_nights">
+        <item quantity="one">%d nuit</item>
+        <item quantity="many">%d nuits</item>
+        <item quantity="other">%d nuits</item>
+    </plurals>
+    <plurals name="fin_votes">
+        <item quantity="one">%d vote du village</item>
+        <item quantity="many">%d votes du village</item>
+        <item quantity="other">%d votes du village</item>
+    </plurals>
+
+    <!-- Historique -->
+    <string name="historique_title">Historique</string>
+    <string name="historique_stats">"Parties : %1$d   Victoires : %2$d"</string>
+    <string name="historique_empty">Aucune partie jouée pour l\'instant.</string>
+    <string name="historique_offline">Disponible hors ligne</string>
+    <string name="historique_item">%1$s · %2$s · %3$s</string>
+    <string name="historique_win">Victoire</string>
+    <string name="historique_loss">Défaite</string>
 </resources>

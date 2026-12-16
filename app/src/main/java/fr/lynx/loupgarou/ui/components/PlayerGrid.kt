@@ -16,9 +16,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.ui.common.UiText
+import fr.lynx.loupgarou.ui.common.asString
 
 /** Une case de la grille : tout est déjà calculé par le ViewModel, la vue ne fait qu'afficher. */
 @Immutable
@@ -26,10 +30,11 @@ data class PlayerCell(
     val id: String,
     val name: String,
     val avatarUrl: String?,
-    val caption: String? = null,
+    val caption: UiText? = null,
     val selectable: Boolean = false,
     val dimmed: Boolean = false,
     val danger: Boolean = false,
+    val isMe: Boolean = false,
 )
 
 @Composable
@@ -75,7 +80,7 @@ private fun PlayerCellView(
     ) {
         PlayerAvatar(name = cell.name, avatarUrl = cell.avatarUrl, selected = selected, dimmed = cell.dimmed)
         Text(
-            text = cell.name,
+            text = if (cell.isMe) stringResource(R.string.player_me, cell.name) else cell.name,
             style = MaterialTheme.typography.bodyMedium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -84,7 +89,7 @@ private fun PlayerCellView(
         )
         if (cell.caption != null) {
             Text(
-                text = cell.caption,
+                text = cell.caption.asString(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

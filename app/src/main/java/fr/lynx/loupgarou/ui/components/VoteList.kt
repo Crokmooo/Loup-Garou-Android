@@ -20,8 +20,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import fr.lynx.loupgarou.R
 
 @Immutable
 data class VoteEntry(
@@ -31,6 +34,7 @@ data class VoteEntry(
     val votes: Int,
     val selectable: Boolean,
     val leading: Boolean,
+    val isMe: Boolean = false,
 )
 
 /** Liste des suspects avec le décompte des votes en direct. */
@@ -64,12 +68,12 @@ fun VoteList(
                 PlayerAvatar(name = entry.name, avatarUrl = entry.avatarUrl, size = 36.dp)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    entry.name,
+                    if (entry.isMe) stringResource(R.string.player_me, entry.name) else entry.name,
                     modifier = Modifier.weight(1f),
                     fontWeight = if (entry.leading) FontWeight.Bold else FontWeight.Normal,
                 )
                 Text(
-                    if (entry.votes > 1) "${entry.votes} votes" else "${entry.votes} vote",
+                    pluralStringResource(R.plurals.vote_count, entry.votes, entry.votes),
                     style = MaterialTheme.typography.labelLarge,
                 )
             }

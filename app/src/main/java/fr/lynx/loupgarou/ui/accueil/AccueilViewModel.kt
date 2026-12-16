@@ -3,11 +3,14 @@ package fr.lynx.loupgarou.ui.accueil
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.Validation
 import fr.lynx.loupgarou.domain.model.Avatar
 import fr.lynx.loupgarou.domain.usecase.ObserveProfilUseCase
 import fr.lynx.loupgarou.domain.usecase.SaveProfilUseCase
 import fr.lynx.loupgarou.domain.usecase.SuggestAvatarsUseCase
+import fr.lynx.loupgarou.ui.common.UiText
+import fr.lynx.loupgarou.ui.common.text
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +24,7 @@ import javax.inject.Inject
 
 data class AccueilUiState(
     val pseudo: String = "",
-    val pseudoError: String? = null,
+    val pseudoError: UiText? = null,
     val avatars: List<Avatar> = emptyList(),
     val selectedSeed: String? = null,
     val loadingAvatars: Boolean = false,
@@ -99,7 +102,7 @@ class AccueilViewModel @Inject constructor(
     }
 }
 
-fun Validation.PseudoError.toMessage(): String = when (this) {
-    Validation.PseudoError.TOO_SHORT -> "Ton pseudo doit faire au moins ${Validation.PSEUDO_MIN} caractères."
-    Validation.PseudoError.TOO_LONG -> "Ton pseudo doit faire au plus ${Validation.PSEUDO_MAX} caractères."
+fun Validation.PseudoError.toMessage(): UiText = when (this) {
+    Validation.PseudoError.TOO_SHORT -> text(R.string.pseudo_error_too_short, Validation.PSEUDO_MIN)
+    Validation.PseudoError.TOO_LONG -> text(R.string.pseudo_error_too_long, Validation.PSEUDO_MAX)
 }

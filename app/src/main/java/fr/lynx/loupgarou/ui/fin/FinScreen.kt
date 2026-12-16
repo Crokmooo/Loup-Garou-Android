@@ -20,11 +20,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.ui.common.UiText
+import fr.lynx.loupgarou.ui.common.asString
+import fr.lynx.loupgarou.ui.common.plural
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.components.PrimaryButton
 import fr.lynx.loupgarou.ui.components.SecondaryButton
 import fr.lynx.loupgarou.ui.theme.LoupGarouTheme
@@ -58,11 +64,11 @@ fun FinScreen(state: FinUiState, actions: FinActions) {
             return@Column
         }
         Text(
-            state.title,
+            state.title?.asString().orEmpty(),
             style = MaterialTheme.typography.displaySmall,
             color = if (state.iWon == false) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
         )
-        Text(state.subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(state.subtitle?.asString().orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
 
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -70,7 +76,7 @@ fun FinScreen(state: FinUiState, actions: FinActions) {
         ) {
             items(state.rows, key = { it.id }) { row ->
                 Text(
-                    row.text,
+                    row.text.asString(),
                     fontWeight = if (row.isMe) FontWeight.Bold else FontWeight.Normal,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -79,14 +85,14 @@ fun FinScreen(state: FinUiState, actions: FinActions) {
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
-            item { Text("Résumé", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
+            item { Text(stringResource(R.string.fin_summary_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp)) }
             items(state.summary) { line ->
-                Text(line, style = MaterialTheme.typography.bodySmall)
+                Text(line.asString(), style = MaterialTheme.typography.bodySmall)
             }
         }
 
-        PrimaryButton(text = "Rejouer", onClick = actions::replay)
-        SecondaryButton(text = "Retour à l'accueil", onClick = actions::backHome)
+        PrimaryButton(text = stringResource(R.string.fin_replay), onClick = actions::replay)
+        SecondaryButton(text = stringResource(R.string.fin_back_home), onClick = actions::backHome)
     }
 }
 
@@ -97,14 +103,14 @@ private fun FinScreenPreview() {
         FinScreen(
             state = FinUiState(
                 loading = false,
-                title = "Victoire !",
-                subtitle = "Les villageois ont gagné",
+                title = text(R.string.fin_victory),
+                subtitle = text(R.string.camp_village_won),
                 iWon = true,
                 rows = listOf(
-                    FinPlayerRow("1", "Max · Voyante · en vie", true, true),
-                    FinPlayerRow("2", "Hugo · Loup-Garou · éliminé", false, false),
+                    FinPlayerRow("1", text(R.string.fin_row, "Max", text(R.string.role_seer), text(R.string.fin_alive)), true, true),
+                    FinPlayerRow("2", text(R.string.fin_row, "Hugo", text(R.string.role_werewolf), text(R.string.fin_eliminated)), false, false),
                 ),
-                summary = listOf("3 nuits · 2 votes du village"),
+                summary = listOf(UiText.Joined(listOf(plural(R.plurals.fin_nights, 3), plural(R.plurals.fin_votes, 2)))),
             ),
             actions = object : FinActions {},
         )

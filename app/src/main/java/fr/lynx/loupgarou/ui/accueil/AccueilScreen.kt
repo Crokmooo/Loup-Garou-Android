@@ -28,13 +28,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.lynx.loupgarou.BuildConfig
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.domain.Validation
 import fr.lynx.loupgarou.domain.model.Avatar
+import fr.lynx.loupgarou.ui.common.asString
 import fr.lynx.loupgarou.ui.components.PlayerAvatar
 import fr.lynx.loupgarou.ui.components.PrimaryButton
 import fr.lynx.loupgarou.ui.components.SecondaryButton
@@ -87,9 +91,9 @@ fun AccueilScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Text("🐺", style = MaterialTheme.typography.displayMedium)
-        Text("LOUP-GAROU", style = MaterialTheme.typography.displaySmall)
+        Text(stringResource(R.string.accueil_title), style = MaterialTheme.typography.displaySmall)
         Text(
-            "Le village s'endort…",
+            stringResource(R.string.accueil_tagline),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -98,29 +102,34 @@ fun AccueilScreen(
         OutlinedTextField(
             value = state.pseudo,
             onValueChange = onPseudoChange,
-            label = { Text("Ton pseudo") },
+            label = { Text(stringResource(R.string.accueil_pseudo_label)) },
             singleLine = true,
             isError = state.pseudoError != null,
-            supportingText = { Text(state.pseudoError ?: "3 à 16 caractères") },
+            supportingText = {
+                Text(
+                    state.pseudoError?.asString()
+                        ?: stringResource(R.string.accueil_pseudo_hint, Validation.PSEUDO_MIN, Validation.PSEUDO_MAX),
+                )
+            },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (state.canPlay) onPlay() }),
             modifier = Modifier.fillMaxWidth(),
         )
 
-        Text("Choisis ton avatar", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.accueil_choose_avatar), style = MaterialTheme.typography.titleMedium)
         AvatarPicker(state = state, onSelectAvatar = onSelectAvatar)
         if (state.avatarsOffline) {
             Text(
-                "Avatars hors ligne : avatar par défaut utilisé.",
+                stringResource(R.string.accueil_avatars_offline),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        TextButton(onClick = onRefreshAvatars, enabled = !state.loadingAvatars) { Text("Autres avatars") }
+        TextButton(onClick = onRefreshAvatars, enabled = !state.loadingAvatars) { Text(stringResource(R.string.accueil_more_avatars)) }
 
-        PrimaryButton(text = "Jouer", onClick = onPlay, enabled = state.canPlay, loading = state.saving)
-        SecondaryButton(text = "Historique", onClick = onOpenHistorique)
-        TextButton(onClick = onOpenRules) { Text("Règles du jeu") }
+        PrimaryButton(text = stringResource(R.string.accueil_play), onClick = onPlay, enabled = state.canPlay, loading = state.saving)
+        SecondaryButton(text = stringResource(R.string.accueil_history), onClick = onOpenHistorique)
+        TextButton(onClick = onOpenRules) { Text(stringResource(R.string.accueil_rules)) }
     }
 }
 

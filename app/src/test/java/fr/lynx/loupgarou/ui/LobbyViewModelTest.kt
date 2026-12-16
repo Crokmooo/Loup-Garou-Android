@@ -19,6 +19,7 @@ import fr.lynx.loupgarou.util.FakeGameRepository
 import fr.lynx.loupgarou.util.MainDispatcherRule
 import fr.lynx.loupgarou.util.gameState
 import fr.lynx.loupgarou.util.player
+import fr.lynx.loupgarou.util.text
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -45,22 +46,24 @@ class LobbyViewModelTest {
         val ui = lobby(host, listOf(host) + others).toLobbyUiState(ConnectionStatus.CONNECTED)
         assertTrue(ui.canStart)
         assertEquals("6 joueurs", "${ui.playerCount} joueurs")
-        assertEquals("★ Hôte", ui.players.first().caption)
-        assertEquals("Max (toi)", ui.players.first().name)
-        assertEquals("✓ Prêt", ui.players[1].caption)
-        assertTrue(ui.compositionSummary.contains("loup"))
+        assertEquals("★ Hôte", ui.players.first().caption?.text())
+        assertEquals("Max", ui.players.first().name)
+        assertTrue(ui.players.first().isMe)
+        assertEquals("✓ Prêt", ui.players[1].caption?.text())
+        assertTrue(ui.compositionSummary?.text().orEmpty().contains("loup"))
+        assertEquals("Nuit 0:30 / rôle · Débat 2:00 · Vote 1:00", ui.durationsSummary?.text())
     }
 
     @Test
     fun `il manque des joueurs ou des joueurs ne sont pas prets`() {
         val few = lobby(host, listOf(host) + others.take(3)).toLobbyUiState(ConnectionStatus.CONNECTED)
         assertFalse(few.canStart)
-        assertEquals("Encore 2 joueurs pour pouvoir lancer.", few.hint)
+        assertEquals("Encore 2 joueurs pour pouvoir lancer.", few.hint?.text())
 
         val notReady = lobby(host, listOf(host) + others.dropLast(1) + player("lent"))
             .toLobbyUiState(ConnectionStatus.CONNECTED)
         assertFalse(notReady.canStart)
-        assertEquals("En attente que tout le monde soit prêt.", notReady.hint)
+        assertEquals("En attente que tout le monde soit prêt.", notReady.hint?.text())
     }
 
     @Test
@@ -91,7 +94,7 @@ class LobbyViewModelTest {
 
         game.startResult = Result.failure(GameException(GameError.PLAYERS_NOT_READY))
         vm.start()
-        assertEquals("Tous les joueurs ne sont pas prêts.", vm.state.value.error)
+        assertEquals("Tous les joueurs ne sont pas prêts.", vm.state.value.error?.text())
         vm.dismissError()
         assertEquals(null, vm.state.value.error)
 

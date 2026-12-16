@@ -13,6 +13,7 @@ import fr.lynx.loupgarou.ui.rooms.RoomsTab
 import fr.lynx.loupgarou.ui.rooms.RoomsViewModel
 import fr.lynx.loupgarou.util.FakeGameRepository
 import fr.lynx.loupgarou.util.MainDispatcherRule
+import fr.lynx.loupgarou.util.text
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -102,7 +103,7 @@ class RoomsViewModelTest {
         vm.onCodeChange("k7p2q")
         assertEquals("K7P2Q", vm.state.value.code)
         vm.join()
-        assertEquals("Cette room est pleine.", vm.state.value.error)
+        assertEquals("Cette room est pleine.", vm.state.value.error?.text())
         assertFalse(vm.state.value.canRetry)
     }
 

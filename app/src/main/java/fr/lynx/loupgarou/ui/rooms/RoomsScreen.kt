@@ -14,8 +14,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SecondaryTabRow
@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -37,7 +38,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.CompositionSuggester
+import fr.lynx.loupgarou.ui.common.asString
 import fr.lynx.loupgarou.ui.common.formatDuration
 import fr.lynx.loupgarou.ui.common.summary
 import fr.lynx.loupgarou.ui.components.ErrorText
@@ -73,19 +76,19 @@ fun RoomsScreen(state: RoomsUiState, actions: RoomsActions, onBack: () -> Unit) 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onBack) { Text("← Accueil") }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.common_back_home)) }
             Spacer(Modifier.weight(1f))
         }
-        Text("Parties", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.rooms_title), style = MaterialTheme.typography.headlineMedium)
         SecondaryTabRow(selectedTabIndex = state.tab.ordinal, modifier = Modifier.padding(vertical = 12.dp)) {
-            Tab(selected = state.tab == RoomsTab.CREER, onClick = { actions.selectTab(RoomsTab.CREER) }, text = { Text("Créer") })
-            Tab(selected = state.tab == RoomsTab.REJOINDRE, onClick = { actions.selectTab(RoomsTab.REJOINDRE) }, text = { Text("Rejoindre") })
+            Tab(selected = state.tab == RoomsTab.CREER, onClick = { actions.selectTab(RoomsTab.CREER) }, text = { Text(stringResource(R.string.rooms_tab_create)) })
+            Tab(selected = state.tab == RoomsTab.REJOINDRE, onClick = { actions.selectTab(RoomsTab.REJOINDRE) }, text = { Text(stringResource(R.string.rooms_tab_join)) })
         }
 
         if (state.resuming) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CircularProgressIndicator(Modifier.width(18.dp), strokeWidth = 2.dp)
-                Text("Recherche d'une partie en cours…", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.rooms_resuming), style = MaterialTheme.typography.bodySmall)
             }
         }
 
@@ -98,7 +101,7 @@ fun RoomsScreen(state: RoomsUiState, actions: RoomsActions, onBack: () -> Unit) 
                 RoomsTab.REJOINDRE -> JoinTab(state, actions)
             }
             ErrorText(state.error)
-            if (state.canRetry) SecondaryButton(text = "Réessayer", onClick = { actions.retry() })
+            if (state.canRetry) SecondaryButton(text = stringResource(R.string.common_retry), onClick = { actions.retry() })
         }
     }
 }
@@ -106,7 +109,7 @@ fun RoomsScreen(state: RoomsUiState, actions: RoomsActions, onBack: () -> Unit) 
 @Composable
 private fun CreateTab(state: RoomsUiState, actions: RoomsActions) {
     LabeledSlider(
-        label = "Nombre de joueurs",
+        label = stringResource(R.string.rooms_player_count),
         valueText = "${state.playerCount}",
         value = state.playerCount,
         range = CompositionSuggester.MIN_PLAYERS..CompositionSuggester.MAX_PLAYERS,
@@ -114,42 +117,42 @@ private fun CreateTab(state: RoomsUiState, actions: RoomsActions) {
         onChange = { actions.onPlayerCountChange(it) },
     )
 
-    Text("Composition des rôles", style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.rooms_roles_title), style = MaterialTheme.typography.titleMedium)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("🐺 Loups-garous", modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.rooms_werewolves), modifier = Modifier.weight(1f))
         FilledTonalIconButton(onClick = { actions.changeWerewolves(-1) }) { Text("−") }
         Text("${state.composition.werewolves}", modifier = Modifier.padding(horizontal = 12.dp), style = MaterialTheme.typography.titleMedium)
         FilledTonalIconButton(onClick = { actions.changeWerewolves(+1) }) { Text("+") }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = state.composition.seer, onClick = { actions.toggleSeer() }, label = { Text("🔮 Voyante") })
-        FilterChip(selected = state.composition.witch, onClick = { actions.toggleWitch() }, label = { Text("🧪 Sorcière") })
-        FilterChip(selected = state.composition.hunter, onClick = { actions.toggleHunter() }, label = { Text("🏹 Chasseur") })
+        FilterChip(selected = state.composition.seer, onClick = { actions.toggleSeer() }, label = { Text(stringResource(R.string.rooms_seer)) })
+        FilterChip(selected = state.composition.witch, onClick = { actions.toggleWitch() }, label = { Text(stringResource(R.string.rooms_witch)) })
+        FilterChip(selected = state.composition.hunter, onClick = { actions.toggleHunter() }, label = { Text(stringResource(R.string.rooms_hunter)) })
     }
-    Text(state.composition.summary(), style = MaterialTheme.typography.bodyMedium)
+    Text(state.composition.summary().asString(), style = MaterialTheme.typography.bodyMedium)
     if (!state.isSuggestedComposition) {
-        TextButton(onClick = { actions.resetComposition() }) { Text("Revenir à la composition proposée") }
+        TextButton(onClick = { actions.resetComposition() }) { Text(stringResource(R.string.rooms_reset_composition)) }
     }
     ErrorText(state.compositionError)
 
-    Text("Durée des phases", style = MaterialTheme.typography.titleMedium)
-    LabeledSlider("Chaque rôle la nuit", formatDuration(state.nightSeconds.toLong()), state.nightSeconds, 15..60, 5) {
+    Text(stringResource(R.string.rooms_durations_title), style = MaterialTheme.typography.titleMedium)
+    LabeledSlider(stringResource(R.string.rooms_night_duration), formatDuration(state.nightSeconds.toLong()), state.nightSeconds, 15..60, 5) {
         actions.onNightSecondsChange(it)
     }
-    LabeledSlider("Débat", formatDuration(state.debateSeconds.toLong()), state.debateSeconds, 30..300, 30) {
+    LabeledSlider(stringResource(R.string.rooms_debate_duration), formatDuration(state.debateSeconds.toLong()), state.debateSeconds, 30..300, 30) {
         actions.onDebateSecondsChange(it)
     }
-    LabeledSlider("Vote", formatDuration(state.voteSeconds.toLong()), state.voteSeconds, 15..120, 15) {
+    LabeledSlider(stringResource(R.string.rooms_vote_duration), formatDuration(state.voteSeconds.toLong()), state.voteSeconds, 15..120, 15) {
         actions.onVoteSecondsChange(it)
     }
 
-    PrimaryButton(text = "Créer la room", onClick = { actions.create() }, enabled = state.canCreate, loading = state.loading)
+    PrimaryButton(text = stringResource(R.string.rooms_create), onClick = { actions.create() }, enabled = state.canCreate, loading = state.loading)
 }
 
 @Composable
 private fun JoinTab(state: RoomsUiState, actions: RoomsActions) {
     Text(
-        "Entre le code de la partie",
+        stringResource(R.string.rooms_code_label),
         style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
@@ -157,14 +160,14 @@ private fun JoinTab(state: RoomsUiState, actions: RoomsActions) {
     OutlinedTextField(
         value = state.code,
         onValueChange = { actions.onCodeChange(it) },
-        placeholder = { Text("K7P2Q") },
+        placeholder = { Text(stringResource(R.string.rooms_code_placeholder)) },
         singleLine = true,
         textStyle = TextStyle(fontSize = 28.sp, letterSpacing = 8.sp, textAlign = TextAlign.Center),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, imeAction = ImeAction.Go),
         keyboardActions = KeyboardActions(onGo = { actions.join() }),
         modifier = Modifier.fillMaxWidth(),
     )
-    PrimaryButton(text = "Rejoindre", onClick = { actions.join() }, enabled = state.canJoin, loading = state.loading)
+    PrimaryButton(text = stringResource(R.string.rooms_join), onClick = { actions.join() }, enabled = state.canJoin, loading = state.loading)
 }
 
 @Composable

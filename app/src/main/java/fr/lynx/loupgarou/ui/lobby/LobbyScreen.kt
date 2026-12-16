@@ -24,11 +24,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.lynx.loupgarou.R
+import fr.lynx.loupgarou.domain.model.RoleComposition
+import fr.lynx.loupgarou.ui.common.asString
+import fr.lynx.loupgarou.ui.common.plural
+import fr.lynx.loupgarou.ui.common.summary
+import fr.lynx.loupgarou.ui.common.text
 import fr.lynx.loupgarou.ui.components.ConfirmDialog
 import fr.lynx.loupgarou.ui.components.ErrorText
 import fr.lynx.loupgarou.ui.components.PlayerCell
@@ -66,24 +73,24 @@ fun LobbyScreen(state: LobbyUiState, actions: LobbyActions) {
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = { confirmLeave = true }) { Text("Quitter") }
+            TextButton(onClick = { confirmLeave = true }) { Text(stringResource(R.string.common_quit)) }
             Spacer(Modifier.weight(1f))
-            if (state.reconnecting) Text("Connexion…", style = MaterialTheme.typography.labelSmall)
+            if (state.reconnecting) Text(stringResource(R.string.lobby_reconnecting), style = MaterialTheme.typography.labelSmall)
         }
         if (state.loading) {
             CircularProgressIndicator()
-            Text("Connexion à la room…")
+            Text(stringResource(R.string.lobby_loading))
             return@Column
         }
 
-        Text("Room ${state.roomCode}", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.lobby_title, state.roomCode), style = MaterialTheme.typography.headlineMedium)
         Text(
-            "${state.playerCount} / ${state.maxPlayers} joueurs",
+            stringResource(R.string.lobby_player_count, state.playerCount, state.maxPlayers),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (state.isHost) {
             Text(
-                "Appui long sur un joueur pour l'exclure.",
+                stringResource(R.string.lobby_kick_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -102,32 +109,34 @@ fun LobbyScreen(state: LobbyUiState, actions: LobbyActions) {
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(state.compositionSummary, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-                Text(state.durationsSummary, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                Text(state.compositionSummary?.asString().orEmpty(), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
+                Text(state.durationsSummary?.asString().orEmpty(), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }
         }
 
+        val shareTitle = stringResource(R.string.lobby_share)
+        val shareText = stringResource(R.string.lobby_share_text, state.roomCode)
         SecondaryButton(
-            text = "Partager le code",
+            text = shareTitle,
             onClick = {
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, "Rejoins ma partie de Loup-Garou avec le code ${state.roomCode} !")
+                    putExtra(Intent.EXTRA_TEXT, shareText)
                 }
-                context.startActivity(Intent.createChooser(send, "Partager le code"))
+                context.startActivity(Intent.createChooser(send, shareTitle))
             },
         )
         state.hint?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(it.asString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         ErrorText(state.error)
 
         if (state.isHost) {
-            PrimaryButton(text = "Lancer la partie", onClick = actions::start, enabled = state.canStart, loading = state.starting)
-            if (state.canAddBot) TextButton(onClick = actions::addBot) { Text("Ajouter un bot (démo)") }
+            PrimaryButton(text = stringResource(R.string.lobby_start), onClick = actions::start, enabled = state.canStart, loading = state.starting)
+            if (state.canAddBot) TextButton(onClick = actions::addBot) { Text(stringResource(R.string.lobby_add_bot)) }
         } else {
             PrimaryButton(
-                text = if (state.iAmReady) "Je ne suis plus prêt" else "Je suis prêt",
+                text = stringResource(if (state.iAmReady) R.string.lobby_not_ready else R.string.lobby_ready),
                 onClick = actions::toggleReady,
             )
         }
@@ -135,9 +144,9 @@ fun LobbyScreen(state: LobbyUiState, actions: LobbyActions) {
 
     if (confirmLeave) {
         ConfirmDialog(
-            title = "Quitter la room ?",
-            text = "Tu pourras la rejoindre à nouveau avec le code ${state.roomCode}.",
-            confirmLabel = "Quitter",
+            title = stringResource(R.string.lobby_leave_title),
+            text = stringResource(R.string.lobby_leave_text, state.roomCode),
+            confirmLabel = stringResource(R.string.common_quit),
             onConfirm = { confirmLeave = false; actions.leave() },
             onDismiss = { confirmLeave = false },
         )
@@ -145,9 +154,9 @@ fun LobbyScreen(state: LobbyUiState, actions: LobbyActions) {
     kickId?.let { id ->
         val name = state.players.firstOrNull { it.id == id }?.name ?: return@let
         ConfirmDialog(
-            title = "Exclure $name ?",
-            text = "$name sera retiré de la room.",
-            confirmLabel = "Exclure",
+            title = stringResource(R.string.lobby_kick_title, name),
+            text = stringResource(R.string.lobby_kick_text, name),
+            confirmLabel = stringResource(R.string.lobby_kick_confirm),
             onConfirm = { kickId = null; actions.kick(id) },
             onDismiss = { kickId = null },
         )
@@ -163,13 +172,16 @@ private fun LobbyScreenPreview() {
                 loading = false,
                 roomCode = "K7P2Q",
                 players = listOf("Max", "Léa", "Tom", "Inès").mapIndexed { i, name ->
-                    PlayerCell(id = "$i", name = name, avatarUrl = null, caption = if (i == 0) "★ Hôte" else "✓ Prêt")
+                    PlayerCell(
+                        id = "$i", name = name, avatarUrl = null,
+                        caption = text(if (i == 0) R.string.lobby_caption_host else R.string.lobby_caption_ready),
+                    )
                 },
                 playerCount = 4,
                 maxPlayers = 8,
-                compositionSummary = "2 loups · Voyante · Sorcière · 4 villageois",
+                compositionSummary = RoleComposition(2, seer = true, witch = true, hunter = false, villagers = 4).summary(),
                 isHost = true,
-                hint = "Encore 2 joueurs pour pouvoir lancer.",
+                hint = plural(R.plurals.lobby_hint_missing, 2),
             ),
             actions = object : LobbyActions {},
         )

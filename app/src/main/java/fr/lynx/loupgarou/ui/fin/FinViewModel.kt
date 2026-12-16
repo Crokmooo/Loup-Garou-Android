@@ -3,6 +3,7 @@ package fr.lynx.loupgarou.ui.fin
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.model.DeathCause
 import fr.lynx.loupgarou.domain.model.GameState
 import fr.lynx.loupgarou.domain.model.PlayerAction
@@ -11,7 +12,12 @@ import fr.lynx.loupgarou.domain.usecase.LeaveRoomUseCase
 import fr.lynx.loupgarou.domain.usecase.ObserveGameStateUseCase
 import fr.lynx.loupgarou.domain.usecase.RecordFinishedGameUseCase
 import fr.lynx.loupgarou.domain.usecase.SendActionUseCase
+import fr.lynx.loupgarou.ui.common.UiText
 import fr.lynx.loupgarou.ui.common.label
+import fr.lynx.loupgarou.ui.common.labelRes
+import fr.lynx.loupgarou.ui.common.nameOf
+import fr.lynx.loupgarou.ui.common.plural
+import fr.lynx.loupgarou.ui.common.text
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,15 +31,15 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class FinPlayerRow(val id: String, val text: String, val alive: Boolean, val isMe: Boolean)
+data class FinPlayerRow(val id: String, val text: UiText, val alive: Boolean, val isMe: Boolean)
 
 data class FinUiState(
     val loading: Boolean = true,
-    val title: String = "",
-    val subtitle: String = "",
+    val title: UiText? = null,
+    val subtitle: UiText? = null,
     val iWon: Boolean? = null,
     val rows: List<FinPlayerRow> = emptyList(),
-    val summary: List<String> = emptyList(),
+    val summary: List<UiText> = emptyList(),
 )
 
 /** Transformation état serveur -> écran de fin : vainqueur, rôles révélés, résumé. */
@@ -44,30 +50,41 @@ fun GameState.toFinUiState(): FinUiState {
         .map { p ->
             FinPlayerRow(
                 id = p.id,
-                text = "${p.name} · ${p.role?.label ?: "?"} · ${if (p.alive) "en vie" else "éliminé"}",
+                text = text(
+                    R.string.fin_row,
+                    p.name,
+                    p.role?.label ?: text(R.string.common_unknown),
+                    text(if (p.alive) R.string.fin_alive else R.string.fin_eliminated),
+                ),
                 alive = p.alive,
                 isMe = p.id == me.id,
             )
         }
     val eliminations = deaths.map { death ->
         val moment = when (death.cause) {
-            DeathCause.DEVOURED, DeathCause.POISONED -> "Nuit ${death.day}"
-            else -> "Jour ${death.day}"
+            DeathCause.DEVOURED, DeathCause.POISONED -> text(R.string.fin_night, death.day)
+            else -> text(R.string.fin_day, death.day)
         }
-        "$moment : ${player(death.playerId)?.name} (${death.role?.label ?: "?"}) ${death.cause.label}"
+        text(
+            R.string.fin_elimination,
+            moment,
+            nameOf(death.playerId),
+            death.role?.label ?: text(R.string.common_unknown),
+            text(death.cause.labelRes),
+        )
     }
     val nights = day
     val summary = listOf(
-        "$nights nuit${if (nights > 1) "s" else ""} · ${votes.size} vote${if (votes.size > 1) "s" else ""} du village",
+        UiText.Joined(listOf(plural(R.plurals.fin_nights, nights), plural(R.plurals.fin_votes, votes.size))),
     ) + eliminations
     return FinUiState(
         loading = false,
         title = when (won) {
-            true -> "Victoire !"
-            false -> "Défaite…"
-            null -> "Partie terminée"
+            true -> text(R.string.fin_victory)
+            false -> text(R.string.fin_defeat)
+            null -> text(R.string.fin_ended)
         },
-        subtitle = winner?.label.orEmpty(),
+        subtitle = winner?.let { text(it.labelRes) },
         iWon = won,
         rows = rows,
         summary = summary,

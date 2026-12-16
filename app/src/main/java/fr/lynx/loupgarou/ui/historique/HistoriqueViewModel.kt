@@ -3,10 +3,13 @@ package fr.lynx.loupgarou.ui.historique
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import fr.lynx.loupgarou.R
 import fr.lynx.loupgarou.domain.model.Partie
 import fr.lynx.loupgarou.domain.usecase.ObserveHistoriqueUseCase
 import fr.lynx.loupgarou.domain.usecase.stats
+import fr.lynx.loupgarou.ui.common.UiText
 import fr.lynx.loupgarou.ui.common.label
+import fr.lynx.loupgarou.ui.common.text
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
@@ -16,7 +19,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
-data class PartieUi(val id: String, val text: String, val won: Boolean)
+data class PartieUi(val id: String, val text: UiText, val won: Boolean)
 
 data class HistoriqueUiState(
     val loading: Boolean = true,
@@ -38,7 +41,12 @@ fun List<Partie>.toHistoriqueUiState(zone: ZoneId = ZoneId.systemDefault()): His
             val date = Instant.ofEpochMilli(partie.dateMillis).atZone(zone).format(DateFormat)
             PartieUi(
                 id = partie.gameId,
-                text = "$date · ${partie.role.label} · ${if (partie.won) "Victoire" else "Défaite"}",
+                text = text(
+                    R.string.historique_item,
+                    date,
+                    partie.role.label,
+                    text(if (partie.won) R.string.historique_win else R.string.historique_loss),
+                ),
                 won = partie.won,
             )
         },
