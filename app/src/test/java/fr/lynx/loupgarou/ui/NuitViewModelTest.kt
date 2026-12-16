@@ -112,13 +112,24 @@ class NuitViewModelTest {
         vm.confirm()
         assertEquals(listOf(PlayerAction.SeerLook("max")), game.sent)
 
+        // Comme le serveur : le sondage fait passer directement à la phase de la sorcière.
         game.state.value = gameState(
-            seer, hidden("lea"), phase = Phase.NIGHT_SEER,
+            seer, hidden("lea"), phase = Phase.NIGHT_WITCH,
             seerResults = listOf(SeerResult(1, "max", Role.WEREWOLF)),
         )
         assertEquals(NightMode.SEER, vm.state.value.mode)
         assertEquals("Max est Loup-Garou.", vm.state.value.info)
+        assertEquals("Loup-Garou", vm.state.value.cells.first { it.id == "max" }.caption)
         assertFalse(vm.state.value.canConfirm)
+    }
+
+    @Test
+    fun `voyante - le resultat de la veille ne reste pas affiche la nuit suivante`() {
+        val ui = gameState(
+            seer, hidden("lea"), phase = Phase.NIGHT_WOLVES, day = 2,
+            seerResults = listOf(SeerResult(1, "max", Role.WEREWOLF)),
+        ).toNuitUiState(NightSelection())
+        assertEquals(NightMode.SLEEPING, ui.mode)
     }
 
     @Test

@@ -66,7 +66,8 @@ fun GameState.toNuitUiState(selection: NightSelection): NuitUiState {
         phase == Phase.NIGHT_INTRO -> NightMode.INTRO
         kind == ActionKind.WOLF_VOTE -> NightMode.WOLVES
         kind == ActionKind.SEER_LOOK -> NightMode.SEER
-        phase == Phase.NIGHT_SEER && todaySeerResult != null -> NightMode.SEER
+        // Le serveur passe à la sorcière dès le sondage : le résultat reste affiché jusqu'au matin.
+        phase.isNight && todaySeerResult != null -> NightMode.SEER
         kind == ActionKind.WITCH -> NightMode.WITCH
         else -> NightMode.SLEEPING
     }
